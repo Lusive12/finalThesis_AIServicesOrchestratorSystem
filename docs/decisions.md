@@ -3,9 +3,9 @@
 Dokumen ini mencatat keputusan-keputusan teknis penting, tanggal pengambilan keputusan, alternatif yang dipertimbangkan, alasan pemilihan, serta dampaknya terhadap sistem.
 
 > **Hubungan Antar-Dokumen:**
-> - Status progres pelaksanaan keputusan dilacak di [CHECKPOINT.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/CHECKPOINT.md).
-> - Panduan realisasi implementasi teknis berada di [implementation.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/implementation.md).
-> - Dampak keputusan terhadap metrik evaluasi dirujuk di [METRICS.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/METRICS.md).
+> - Status progres pelaksanaan & breakdown task dilacak di [checkpoint.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/checkpoint.md).
+> - Peta jalan 8 tahapan riset & milestone M0–M4 berada di [research_roadmap.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/research_roadmap.md).
+> - Dampak keputusan terhadap metrik evaluasi dirujuk di [metrics.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/metrics.md).
 > - Konteks makro dan batasan penelitian dijelaskan pada [AGENT.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/AGENT.md).
 
 ---
@@ -89,3 +89,23 @@ Setiap keputusan harus mencakup:
 - **Alternatif:** Menambahkan backend Express terpisah seperti brief prototipe; mengganti gateway yang telah menjadi bagian dari kontribusi orkestrator; atau mempertahankan FastAPI dan menambahkan facade REST tipis untuk kontrak UI.
 - **Keputusan:** Mempertahankan gateway FastAPI yang ada dan membangun UI dengan Vanilla JavaScript ES modules. Facade UI memetakan ID pengalaman ke layanan registry, memisahkan jawaban simulasi dari jalur inference adapter, serta menunggu `/health` READY sebelum inference pada mode nyata.
 - **Konsekuensi & Rationale:** Tidak ada service backend kedua yang mengaburkan arsitektur atau mengganggu target Linux. Empat pengalaman tetap terpisah pada level adapter; konfigurasi mock dan timeout diberikan melalui environment.
+
+### ADR-007: Komposisi Kiosk 9:16 Mengikuti Sketsa Mode Layanan
+- **Tanggal:** 26 November 2026
+- **Status:** `DISETUJUI`
+- **Konteks & Masalah:** Revisi tampilan menetapkan layar kiosk vertikal 1080 × 1920 dan empat alur yang berbeda. Setiap alur membutuhkan ruang interaksi utamanya sendiri, sementara pengguna harus dapat berpindah mode dengan mudah.
+- **Alternatif:** Menampilkan empat mode dalam grid seperti lembar sketsa; menggunakan satu halaman responsif dengan empat layar mode khusus; atau meniru empat panel tetap dalam viewport.
+- **Keputusan:** Menggunakan satu bingkai 9:16 dengan halaman pemilih layanan dan navigasi sentuh yang tetap. Empat layar mode khusus mengambil struktur interaksi dari sketsa. Token warna menggunakan palet navy, mauve, petal, dan biru yang ditetapkan; Poppins ExtraBold untuk judul dan Inter untuk teks.
+- **Konsekuensi & Rationale:** Layar tetap terbaca pada orientasi potret dan dapat menyusut secara proporsional untuk panel lebih kecil. Komponen Vanilla JS mengikuti direktori `components/ui/` dengan varian CSS, token semantik, dan atribut aksesibilitas. Font dimuat dari Google Fonts dengan fallback sistem; font perlu tersedia lokal agar tampil identik saat kiosk offline.
+
+---
+
+### ADR-008: Eksekusi Paralel & Pemilihan 1–2 Model Representatif per Use Case
+- **Tanggal:** 26 November 2026
+- **Status:** `DISETUJUI`
+- **Konteks & Masalah:** Sistem Smart Kiosk mengintegrasikan enam domain TA (Rendy, Ferdie, Gung, Ria, Erdi, Deva). Menunggu seluruh layanan final dari masing-masing pemilik TA akan menghambat pengujian orkestrator dan manajemen sumber daya GPU.
+- **Alternatif:**
+  1. *Menunggu layanan final tiap anggota tim selesai sebelum menguji orkestrator:* Berisiko menyebabkan bottleneck jadwal dan keterlambatan eksperimen Bab IV.
+  2. *Eksekusi paralel dengan 1–2 model open-weight representatif per use case:* Membungkus langsung model representatif (contoh: `faster-whisper-large-v3-turbo` untuk STT, `Qwen3 4B` untuk LLM, `Piper` untuk TTS, serta 1 model representatif per domain visual) menggunakan kontrak API seragam.
+- **Keputusan:** Pengerjaan dilakukan secara paralel dan independen tanpa saling menunggu. Setiap use case diuji menggunakan 1–2 model representatif lokal, diawali pengukuran baseline GPU mandiri terhadap kondisi idle/standby ($V_{\text{idle}}$).
+- **Konsekuensi & Rationale:** Pengujian orkestrator, 4 strategi GPU, dan transisi mode dapat berjalan sesuai jadwal tanpa ketergantungan lintas tim, sementara kontrak API seragam tetap memungkinkan layanan final tim diintegrasikan di kemudian hari.
