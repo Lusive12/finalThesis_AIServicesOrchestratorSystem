@@ -1,0 +1,14 @@
+[*] Experiment run started: results/20261130_203412_m0_hardware_audit_m0_script
+[Preflight] GPU=NVIDIA GeForce RTX 5060 | NVML Used=1048.44 MB / 8151.0 MB | Shared=True
+[System] Board=X300-ITX (BIOS P1.70) | CPU=AMD Ryzen 5 5600 6-Core Processor | RAM=31.26 GiB | Disk Free=50.75/456.99 GiB | PCIe=8.0 GT/s PCIe x8
+[NVML 3s] samples=60 | min=1048.44 MB | peak=1048.44 MB | free=7102.56 MB | temp=54C | power=31.22W | cpu_avg=1.8%
+[RAM Copy 512MB x5] mean=18.17 GiB/s (min=18.08, max=18.22)
+[SSD Direct I/O 1GiB] write=2.7 GB/s | cold_read=3.1 GB/s
+[PCIe 512MiB x5] Pageable H2D=7.1 GB/s, D2H=7.23 GB/s | Pinned H2D=7.16 GB/s, D2H=7.24 GB/s
+[Gateway] GET /health -> HTTP 200 | mean=0.32 ms | max=0.42 ms
+[Gateway] GET /services -> HTTP 200 | mean=0.43 ms | max=0.5 ms
+[Gateway] GET /api/services -> HTTP 200 | mean=0.37 ms | max=1.1 ms
+[Gateway] GET /api/kiosk-config -> HTTP 200 | mean=0.29 ms | max=0.32 ms
+[Gateway] POST /api/v1/mode/switch -> HTTP 200 | mean=0.43 ms | max=0.6 ms
+[Software] browsers=['firefox', 'brave-browser'] | chromium_installed=False
+[✓] Experiment run completed successfully in 6.91s

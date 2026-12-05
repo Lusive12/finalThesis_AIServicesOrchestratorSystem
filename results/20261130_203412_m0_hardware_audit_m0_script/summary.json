@@ -1,0 +1,176 @@
+{
+  "preflight": {
+    "timestamp": "2026-11-30 20:34:12 +0700",
+    "gpu_name": "NVIDIA GeForce RTX 5060",
+    "driver_version": "595.99.02",
+    "cuda_version": "13.2",
+    "nvml_used_mb": 1048.44,
+    "nvml_free_mb": 7102.56,
+    "nvml_total_mb": 8151.0,
+    "smi_fb_used_mib": 589.0,
+    "temp_c": 53.0,
+    "power_w": 30.99,
+    "power_limit_w": 145.0,
+    "gpu_util_pct": 8.0,
+    "mem_util_pct": 3.0,
+    "processes": [
+      {
+        "pid": 921134,
+        "type": "C",
+        "process_name": "python3",
+        "vram_mib": 404.0,
+        "sm_pct": "6",
+        "mem_pct": "2",
+        "user": "tugasak+",
+        "etime": "3-07:03:51",
+        "cmd": "python3 /aio/ds/runner.py /aio/run/cameras.json",
+        "is_display_system": false,
+        "is_self": false
+      }
+    ],
+    "external_compute_processes": [
+      {
+        "pid": 921134,
+        "type": "C",
+        "process_name": "python3",
+        "vram_mib": 404.0,
+        "sm_pct": "6",
+        "mem_pct": "2",
+        "user": "tugasak+",
+        "etime": "3-07:03:51",
+        "cmd": "python3 /aio/ds/runner.py /aio/run/cameras.json",
+        "is_display_system": false,
+        "is_self": false
+      }
+    ],
+    "gpu_shared_with_others": true
+  },
+  "system": {
+    "hostname": "tugasakhir-X600-ITX",
+    "os": "Ubuntu 24.04.3 LTS",
+    "kernel": "7.0.0-43-generic",
+    "python": "3.12.3",
+    "motherboard": {
+      "vendor": "ASRock",
+      "board_name": "X300-ITX",
+      "bios_version": "P1.70"
+    },
+    "cpu": {
+      "model": "AMD Ryzen 5 5600 6-Core Processor",
+      "cores": 6,
+      "threads": 12,
+      "max_mhz": 4470.5078
+    },
+    "ram": {
+      "total_gib": 31.26,
+      "available_gib": 27.11,
+      "used_gib": 4.15,
+      "swap_total_gib": 8.0
+    },
+    "storage": {
+      "root_total_gib": 456.99,
+      "root_used_gib": 382.96,
+      "root_free_gib": 50.75,
+      "lsblk": "NAME      SIZE TYPE MODEL              TRAN\nloop0   185.2M loop                    \nloop1   286.4M loop                    \nloop2       4K loop                    \nloop3     430M loop                    \nloop4    63.8M loop                    \nloop5      74M loop                    \nloop6    66.8M loop                    \nloop7    60.7M loop                    \nloop8    77.1M loop                    \nloop9   283.9M loop                    \nloop10   12.7M loop                    \nloop11  531.5M loop                    \nloop12  615.3M loop                    \nloop13   91.7M loop                    \nloop14    402M loop                    \nloop15    9.5M loop                    \nloop16  408.6M loop                    \nloop17     67M loop                    \nloop18   11.9M loop                    \nloop19   44.7M loop                    \nloop20   32.5M loop                    \nloop21    828K loop                    \nloop22    223M loop                    \nloop23  185.2M loop                    \nnvme0n1 953.9G disk PNY CS2241 1TB SSD nvme"
+    },
+    "pcie": {
+      "nvidia_bdf": "04:00.0",
+      "current_speed": "8.0 GT/s PCIe",
+      "current_width": "8",
+      "device_max_speed": "32.0 GT/s PCIe",
+      "device_max_width": "16"
+    }
+  },
+  "nvml_idle": {
+    "duration_s": 3.0,
+    "interval_ms": 50,
+    "sample_count": 60,
+    "vram_min_mb": 1048.44,
+    "vram_peak_mb": 1048.44,
+    "vram_free_mb": 7102.56,
+    "vram_total_mb": 8151.0,
+    "temp_c": 54,
+    "power_w": 31.22,
+    "gpu_util_pct": 11,
+    "cpu_load_avg_pct": 1.8
+  },
+  "ram_bandwidth": {
+    "buffer_mib": 512,
+    "reps": 5,
+    "mean_gib_s": 18.17,
+    "min_gib_s": 18.08,
+    "max_gib_s": 18.22
+  },
+  "ssd_bandwidth": {
+    "size_mib": 1024,
+    "write_gb_s": 2.7,
+    "cold_read_gb_s": 3.1,
+    "write_raw": "1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.398134 s, 2.7 GB/s",
+    "read_raw": "1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.346212 s, 3.1 GB/s"
+  },
+  "pcie_bandwidth": {
+    "available": true,
+    "cudart_path": "/usr/local/cuda-13.2/lib64/libcudart.so",
+    "buffer_mib": 512,
+    "reps": 5,
+    "pageable_h2d": {
+      "mean_gb_s": 7.1,
+      "min_gb_s": 7.1,
+      "max_gb_s": 7.11
+    },
+    "pageable_d2h": {
+      "mean_gb_s": 7.23,
+      "min_gb_s": 7.22,
+      "max_gb_s": 7.24
+    },
+    "pinned_h2d": {
+      "mean_gb_s": 7.16,
+      "min_gb_s": 7.16,
+      "max_gb_s": 7.17
+    },
+    "pinned_d2h": {
+      "mean_gb_s": 7.24,
+      "min_gb_s": 7.23,
+      "max_gb_s": 7.25
+    }
+  },
+  "gateway_baseline_ms": {
+    "GET /health": {
+      "status": 200,
+      "mean_ms": 0.32,
+      "max_ms": 0.42
+    },
+    "GET /services": {
+      "status": 200,
+      "mean_ms": 0.43,
+      "max_ms": 0.5
+    },
+    "GET /api/services": {
+      "status": 200,
+      "mean_ms": 0.37,
+      "max_ms": 1.1
+    },
+    "GET /api/kiosk-config": {
+      "status": 200,
+      "mean_ms": 0.29,
+      "max_ms": 0.32
+    },
+    "POST /api/v1/mode/switch": {
+      "status": 200,
+      "mean_ms": 0.43,
+      "max_ms": 0.6
+    }
+  },
+  "peripherals_and_software": {
+    "browsers_found": {
+      "firefox": "/usr/bin/firefox",
+      "brave-browser": "/usr/bin/brave-browser"
+    },
+    "chromium_installed": false,
+    "docker_version": "Docker version 29.9.2, build a82e528",
+    "v4l2_devices": "OBSBOT Meet 2: OBSBOT Meet 2 St (usb-0000:06:00.3-1):\n\t/dev/video0\n\t/dev/video1\n\t/dev/media0\n\nGENERAL WEBCAM: GENERAL WEBCAM (usb-0000:06:00.3-4.2):\n\t/dev/video2\n\t/dev/video3\n\t/dev/media1",
+    "audio_capture": "**** List of CAPTURE Hardware Devices ****\ncard 1: O2 [OBSBOT Meet 2], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 2: Generic [HD-Audio Generic], device 0: ALC897 Analog [ALC897 Analog]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0",
+    "audio_playback": "**** List of PLAYBACK Hardware Devices ****\ncard 0: NVidia [HDA NVidia], device 3: HDMI 0 [LG ULTRAWIDE]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 7: HDMI 1 [HDMI 1]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 8: HDMI 2 [HDMI 2]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 0: NVidia [HDA NVidia], device 9: HDMI 3 [HDMI 3]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 2: Generic [HD-Audio Generic], device 0: ALC897 Analog [ALC897 Analog]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0",
+    "xrandr_head": "Screen 0: minimum 8 x 8, current 2560 x 1080, maximum 32767 x 32767\nHDMI-0 connected primary 2560x1080+0+0 (normal left inverted right x axis y axis) 673mm x 284mm\n   2560x1080     59.98 + 100.00*   74.99    59.94    50.00  \n   3840x2160     29.97    25.00    23.98  \n   2560x1440     59.95  \n   1920x1080     60.00    59.94    50.00    29.97    23.98  \n   1280x720      59.94  \n   1024x768      60.00  \n   800x600       60.32  \n   720x576       50.00  \n   720x480       59.94  \n   640x480       59.94    59.93  "
+  }
+}
