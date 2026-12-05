@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.env
+.env.example
+
+
+*.bin
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+#Skills
+/.agents
+
+# Experiments & Results raw data
+# results/*.csv and results/*.jsonl can be tracked or kept in results/
