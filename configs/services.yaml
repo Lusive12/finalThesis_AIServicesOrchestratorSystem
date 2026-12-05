@@ -27,7 +27,7 @@ services:
     exclusive_gpu: false
     can_resident: true
     models:
-      default: "qwen2.5-3b-instruct-q4"
+      default: "qwen3-4b-q4"
       context_length: 2048
 
   speech_tts:
@@ -51,6 +51,8 @@ services:
     load_time_estimate_ms: 2000
     exclusive_gpu: false
     can_resident: false
+    models: 
+      default: ""
 
   fashion_recommender:
     name: "Fashion VLM & Diffusion Recommender"
