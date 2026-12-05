@@ -16,9 +16,10 @@ Dokumen ini melacak status aktif tugas, checklist pekerjaan, file yang disentuh,
 
 ## 1. Status Kerja Aktif
 
-- **Fase Saat Ini:** Fase 2 — Audit Fisik Hardware (M0) Berjalan & Penyatuan Core Orchestrator (M2)
-- **Target Segera:** Selesaikan verifikasi periferal kiosk aktual (layar sentuh 32" & `dmidecode` RAM), kosongkan ruang SSD, dan lanjutkan uji baseline mandiri model AI (M0/M1).
-- **Tanggal Diperbarui:** 30 November 2026
+- **Fase Saat Ini:** Fase 2 — Audit Fisik Hardware (M0) Berjalan, Revisi 3 Strategi GPU (`ADR-008`), & Penyatuan Core Orchestrator (M2)
+- **Target Segera:** Kosongkan ruang SSD (`/` sisa ~51 GiB), siapkan venv model AI (`torch` + runtime STT/LLM/TTS), jalankan uji baseline mandiri model AI (M0/M1), lalu hubungkan strategi A–C ke adapter nyata (M2).
+- **Direktori Laporan Akhir LaTeX:** `report writing/` (`main.tex`, `konten/`, `pustaka/`, `sampul/`) sesuai `ADR-009`.
+- **Tanggal Diperbarui:** 5 Desember 2026
 
 ---
 
@@ -28,7 +29,7 @@ Dokumen ini melacak status aktif tugas, checklist pekerjaan, file yang disentuh,
 |---|---|---|---|
 | **M0** | Verifikasi hardware (PCIe Gen3 x8, RAM 31.26 GiB, GPU 8GB) & kelayakan mandiri model AI | `IN_PROGRESS` | [docs/implementation/01_HARDWARE_AUDIT_M0.md](file:///home/tugasakhir/TA%20Rendy/docs/implementation/01_HARDWARE_AUDIT_M0.md) |
 | **M1** | Baseline pipeline suara lokal (STT → LLM → TTS) & kontrak adapter seragam | `PLANNED` | [docs/implementation/02_MODEL_INTEGRATION_M0_M1.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/02_MODEL_INTEGRATION_M0_M1.md) |
-| **M2** | Orchestrator minimal (State machine, services.yaml, REST/WebSocket API, 4 strategi GPU) | `IN_PROGRESS` | [docs/implementation/03_ORCHESTRATOR_CORE_M2.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/03_ORCHESTRATOR_CORE_M2.md) & [04_RESOURCE_MANAGEMENT_M2.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/04_RESOURCE_MANAGEMENT_M2.md) |
+| **M2** | Orchestrator minimal (State machine, services.yaml, REST/WebSocket API, 3 strategi GPU *apple-to-apple*) | `IN_PROGRESS` | [docs/implementation/03_ORCHESTRATOR_CORE_M2.md](file:///home/tugasakhir/TA%20Rendy/docs/implementation/03_ORCHESTRATOR_CORE_M2.md) & [04_RESOURCE_MANAGEMENT_M2.md](file:///home/tugasakhir/TA%20Rendy/docs/implementation/04_RESOURCE_MANAGEMENT_M2.md) |
 | **M3** | Integrasi layanan visual & penanganan Exclusive GPU Mode (Try-on, Photobooth) | `PLANNED` | [docs/implementation/05_EXCLUSIVE_MODE_M3.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/05_EXCLUSIVE_MODE_M3.md) |
 | **M4** | Kiosk Web UI (Portrait 9:16) pada Chromium Kiosk & uji benchmark 100 giliran | `IN_PROGRESS` | [docs/implementation/06_KIOSK_UI_M4.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/06_KIOSK_UI_M4.md) & [07_BENCHMARK_EVALUATION.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/implementation/07_BENCHMARK_EVALUATION.md) |
 
@@ -49,6 +50,7 @@ Dokumen ini melacak status aktif tugas, checklist pekerjaan, file yang disentuh,
 - [x] Implementasi modular `src/kiosk_ui/`, `src/orchestrator/`, `src/resource_mgmt/`.
 - [x] Pembuatan harness otomatis `run.py`, `experiments/runlog.py`, `experiments/run_benchmark.py`, `experiments/gpu_preflight.py`, dan `experiments/m0_hardware_audit.py` dengan pelaporan otomatis ke `results/benchmark_result.md` & `benchmark_log.md`.
 - [x] Sinkronisasi dokumen arsitektur, LaTeX Bab III, `AGENT.md`, `tech_stack.md`, `metrics.md`, `runbook.md`, dan `evaluation_plan.md` dengan temuan hardware aktual M0 (`ADR-007`: `X300-ITX`, `31.26 GiB RAM`, `PCIe 3.0 x8 @ 7.17 GB/s`).
+- [x] Penghapusan Strategi *All-Resident* (`ADR-008`, hasil konsultasi pembimbing 30 Nov 2026) sehingga evaluasi difokuskan pada 3 strategi *apple-to-apple* (A: Naive Load/Unload, B: Pinned-Memory Swap, C: Prefetch), serta penetapan direktori penulisan LaTeX resmi di `report writing/` (`ADR-009`).
 
 ### Tahap 2: Audit Hardware & Baseline Uji Mandiri Model (M0)
 - [x] Audit hardware inti & baseline non-AI lokal (`sysfs`, `lscpu`, `lspci`, `nvidia-smi`, `pynvml`, `dd` NVMe, `numpy` RAM copy, `libcudart` PCIe H2D/D2H, `v4l2-ctl`, `arecord`/`aplay`, `xrandr`/`xinput`) — hasil tercatat di `ADR-007` & `results/*_m0_hardware_audit_baseline/`.
@@ -79,5 +81,7 @@ Dokumen ini melacak status aktif tugas, checklist pekerjaan, file yang disentuh,
 ---
 
 ## 4. Kendala / Blockers Saat Ini
-- Belum ada sesi koneksi SSH langsung ke mesin Linux Lab target untuk eksekusi audit hardware nyata (`M0`).
+- Ruang disk partisi `/` hanya tersisa ~`51 GiB` (`89%` terpakai); perlu dibersihkan/dipantau sebelum mengunduh seluruh bobot model AI.
+- GPU lab dipakai bersama (terdeteksi `PID 921134` memakai `404 MiB` saat audit M0); wajib jalankan `python run.py gpu-check` dan koordinasi sebelum benchmark AI.
+- Layar sentuh potret 32" belum terpasang ke Mini PC (saat audit terpasang monitor `LG ULTRAWIDE` landscape) dan `chromium-browser` / `torch` belum terpasang di lingkungan saat ini.
 - Model Try-on video berisiko tinggi terhadap kapasitas 8 GB VRAM; fallback path terdefinisi di `configs/modes.yaml`.

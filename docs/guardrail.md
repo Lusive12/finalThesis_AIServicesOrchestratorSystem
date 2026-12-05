@@ -18,7 +18,7 @@
 ### 2.1 Yang Menjadi Kontribusi Proyek (In-Scope)
 1. **API Gateway & Routing:** FastAPI REST & WebSocket untuk menghubungkan UI Kiosk dan microservices AI.
 2. **AI Service Orchestrator:** Service registry (`configs/services.yaml`), Lifecycle State Machine (`STOPPED`, `STARTING`, `READY`, `STOPPING`, `ERROR`), dan mode manager.
-3. **Resource Management:** Evaluasi komparatif 4 strategi pengelolaan memori GPU (*All-Resident, Naive, Pinned Swap, Prefetch*), penanganan barrier mode eksklusif, dan sampling NVML kontinu.
+3. **Resource Management:** Evaluasi komparatif 3 strategi pengelolaan memori GPU (*Naive Load/Unload, Pinned-Memory Swap, Prefetch*) secara *apple-to-apple* (`ADR-008`), penanganan barrier mode eksklusif, dan sampling NVML kontinu.
 4. **Kiosk UI:** Antarmuka web potret 9:16 di Chromium Kiosk Mode.
 5. **Evaluasi Kuantitatif:** Pengukuran empiris 5 metrik inti ($T_{\text{e2e}}$, $T_{\text{swap}}$, $T_{\text{infer}}$, $V_{\text{peak}}$, $SR$).
 
@@ -35,7 +35,7 @@
    - Dilarang mengarang angka latensi, konsumsi VRAM, throughput, atau persentase kestabilan.
    - Bedakan secara tegas antara **Target PoC** (misal: 100 giliran percakapan, VRAM $\le 7,5\text{ GB}$) dengan **Hasil Terukur Aktual**.
 2. **Dilarang Mengarang Sitasi & Referensi Ilmiah:**
-   - Dilarang membuat-buat judul paper fiktif, nama penulis, DOI, atau nama konferensi/jurnal. Semua referensi harus nyata dan tercatat di `docs/bab3_latex/references.bib`.
+   - Dilarang membuat-buat judul paper fiktif, nama penulis, DOI, atau nama konferensi/jurnal. Semua referensi harus nyata dan tercatat di `report writing/pustaka/pustaka.bib` (atau `docs/bab3_latex/references.bib`).
 3. **Dilarang Mengubah Stack Utama Tanpa Persetujuan:**
    - Stack resmi UI adalah **Web App (HTML/CSS/JS) pada Chromium Kiosk Fullscreen**. Dilarang mengubahnya menjadi Flutter Desktop atau teknologi lain.
 4. **Dilarang Perintah Terminal Destruktif:**

@@ -1,30 +1,28 @@
-# 04_RESOURCE_MANAGEMENT_M2.md — Manajemen Sumber Daya & Implementasi 4 Strategi Memori GPU
+# 04_RESOURCE_MANAGEMENT_M2.md — Manajemen Sumber Daya & Implementasi 3 Strategi Memori GPU
 
-> **Bagian dari:** [implementation.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/implementation.md)  
+> **Bagian dari:** [docs/research_roadmap.md](file:///home/tugasakhir/TA%20Rendy/docs/research_roadmap.md)  
 > **Tahap:** Milestone M2 (Tugas Besar 3: Resource Management)  
-> **Target:** 4 Strategi Pengelolaan GPU, PyNVML Background Sampler, Logging Metrik Evaluasi
+> **Target:** 3 Strategi Pengelolaan GPU (`ADR-008`), PyNVML Background Sampler, Logging Metrik Evaluasi
 
 ---
 
 ## 1. Tujuan Dokumen
-1. Mengimplementasikan logika eksekusi **empat strategi pengelolaan siklus hidup model** pada GPU lokal:
-   - **(a) All-Resident**
-   - **(b) Naive Load/Unload**
-   - **(c) Pinned-Memory Swap**
-   - **(d) Prefetch**
+1. Mengimplementasikan logika eksekusi **tiga strategi pengelolaan siklus hidup model** pada GPU lokal secara *apple-to-apple* (set model identik, tanpa *All-Resident* sesuai `ADR-008`):
+   - **(a) Naive Load/Unload** *(baseline)*
+   - **(b) Pinned-Memory Swap**
+   - **(c) Prefetch**
 2. Membangun modul *background sampler* berbasis PyNVML yang mencuplik penggunaan VRAM fisik dan utilisasi GPU setiap 50–100 ms tanpa membebani latensi inferensi.
-3. Mencatat 5 pilar metrik evaluasi resmi sesuai [METRICS.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/docs/METRICS.md).
+3. Mencatat 5 pilar metrik evaluasi resmi sesuai [docs/metrics.md](file:///home/tugasakhir/TA%20Rendy/docs/metrics.md).
 
 ---
 
-## 2. Arsitektur & Logika 4 Strategi Pengelolaan GPU
+## 2. Arsitektur & Logika 3 Strategi Pengelolaan GPU
 
 | ID | Strategi | Perilaku Pembebanan Memori | Rantai Aksi Transisi | Kasus Penggunaan Ideal |
 |---|---|---|---|---|
-| **(a)** | **All-Resident** | Seluruh model tetap dimuat di VRAM ($\le 7,5\text{ GB}$) | Permintaan masuk $\rightarrow$ langsung inferensi (tanpa swap) | Model ringkas / terkuantisasi intensif |
-| **(b)** | **Naive Load/Unload** | Model di-load dari NVMe SSD saat butuh, di-unload setelah selesai | Baca Disk $\rightarrow$ Alokasi VRAM $\rightarrow$ Inferensi $\rightarrow$ Pelepasan VRAM | Layanan jarang dipakai / memori sangat ketat |
-| **(c)** | **Pinned-Memory Swap** | Bobot model siaga di Host RAM (*pinned memory*), disalin via PCIe | Salin Host-to-Device (PCIe) $\rightarrow$ Inferensi $\rightarrow$ Pelepasan VRAM | Alternatif lebih cepat dari pembacaan disk |
-| **(d)** | **Prefetch** | Model berikutnya dimuat di latar belakang saat model aktif inferensi | Background async load model $N+1$ $\rightarrow$ Handover instan | Skenario alur percakapan terprediksi |
+| **(a)** | **Naive Load/Unload** *(Baseline)* | Model di-load dari NVMe SSD saat butuh, di-unload setelah selesai | Baca Disk $\rightarrow$ Alokasi VRAM $\rightarrow$ Inferensi $\rightarrow$ Pelepasan VRAM | Layanan jarang dipakai / memori sangat ketat |
+| **(b)** | **Pinned-Memory Swap** | Bobot model siaga di Host RAM (*pinned memory*), disalin via PCIe 3.0 x8 | Salin Host-to-Device (PCIe) $\rightarrow$ Inferensi $\rightarrow$ Pelepasan VRAM | Alternatif lebih cepat dari pembacaan disk |
+| **(c)** | **Prefetch** | Model berikutnya dimuat di latar belakang saat model aktif inferensi | Background async load model $N+1$ $\rightarrow$ Handover instan | Skenario alur percakapan terprediksi |
 
 ---
 
@@ -141,11 +139,7 @@ class StrategyExecutor:
             # --- TAHAP 1: SWAP & READINESS ---
             t_start_swap = time.perf_counter()
             
-            if strategy_type == "ALL_RESIDENT":
-                # Model diasumsikan sudah ready di VRAM
-                metrics["t_swap_sec"] = 0.0
-                
-            elif strategy_type == "NAIVE_LOAD_UNLOAD":
+            if strategy_type == "NAIVE_LOAD_UNLOAD":
                 # Muat dari SSD ke GPU
                 async with httpx.AsyncClient() as client:
                     await client.post(f"{target['endpoint']}{target['load_path']}", timeout=30.0)

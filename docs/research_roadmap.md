@@ -11,7 +11,7 @@
 ```mermaid
 flowchart LR
     M0["M0: Verifikasi Hardware & Standalone AI"] --> M1["M1: Pipeline Suara Lokal"]
-    M1 --> M2["M2: Core Orchestrator & 4 Strategi"]
+    M1 --> M2["M2: Core Orchestrator & 3 Strategi"]
     M2 --> M3["M3: Mode Eksklusif & Visual AI"]
     M3 --> M4["M4: UI Kiosk & Uji Stabilitas"]
     M4 --> BAB4["Bab IV: Analisis & Pembahasan"]
@@ -33,10 +33,10 @@ flowchart LR
 - **Keluaran:** Log latensi baseline per tahap dan latensi ujung-ke-ujung ($T_{\text{e2e}}$).
 - **Kriteria Lulus:** Percakapan suara lokal dua arah berhasil dieksekusi dengan model terverifikasi.
 
-### Milestone M2: Core Orchestrator & Komparasi 4 Strategi GPU
-- **Fokus:** Pembangunan API Gateway (FastAPI REST + WebSocket), registry konfigurasi (`configs/services.yaml`), Lifecycle State Machine, continuous NVML sampler, dan implementasi 4 strategi pengelolaan GPU (A: All-Resident, B: Naive, C: Pinned Swap, D: Prefetch).
+### Milestone M2: Core Orchestrator & Komparasi 3 Strategi GPU
+- **Fokus:** Pembangunan API Gateway (FastAPI REST + WebSocket), registry konfigurasi (`configs/services.yaml`), Lifecycle State Machine, continuous NVML sampler, dan implementasi 3 strategi pengelolaan GPU *apple-to-apple* sesuai `ADR-008` (A: Naive Load/Unload, B: Pinned-Memory Swap, C: Prefetch).
 - **Pengujian:** Automated benchmark harness menjalankan 10 pengulangan per kondisi uji.
-- **Keluaran:** Data mentah komparasi 4 strategi (`results/`), modul core orkestrator teruji.
+- **Keluaran:** Data mentah komparasi 3 strategi (`results/`), modul core orkestrator teruji.
 - **Target PoC:** 100 giliran percakapan berturut-turut tanpa insiden CUDA OOM dengan VRAM $\le 7,5\text{ GB}$.
 
 ### Milestone M3: Integrasi Layanan Visual & Mode Eksklusif
@@ -58,6 +58,6 @@ flowchart LR
 | Milestone | Bahan Naskah Skripsi |
 |---|---|
 | **M0 & M1** | Bab 3.2 (Bahan & Peralatan), Bab 3.3.1–3.3.2 (Urutan Penelitian), Bab 4.1–4.2 (Setup & Baseline) |
-| **M2** | Bab 3.3.3–3.3.5 (Perancangan Orchestrator & Strategi), Bab 4.3 (Komparasi 4 Strategi GPU) |
+| **M2** | Bab 3.3.3–3.3.5 (Perancangan Orchestrator & Strategi), Bab 4.3 (Komparasi 3 Strategi GPU) |
 | **M3** | Bab 3.3.6 (Manajemen Mode Eksklusif), Bab 4.4 (Evaluasi Transisi Mode) |
 | **M4** | Bab 3.3.7–3.3.8 (Integrasi & Benchmark Akhir), Bab 4.5–4.6 (Stabilitas & Pembahasan), Bab V (Kesimpulan) |

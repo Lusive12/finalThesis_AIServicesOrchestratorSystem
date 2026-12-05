@@ -17,7 +17,7 @@ flowchart LR
 
     USER([Pengguna Kiosk]):::hw <-->|Sentuhan, Suara, Kamera| TB1[TB 1: UI/UX Chromium Kiosk<br/>Portrait 9:16 HTML5/JS]:::tb1
     TB1 <-->|HTTP REST /activate & WebSocket /ws/events| TB2[TB 2: AI Service Orchestrator<br/>FastAPI & State Machine]:::tb2
-    TB2 <-->|Dispatch Strategi & Lock Barrier| TB3[TB 3: Resource Management<br/>4 Strategi & PyNVML Sampler]:::tb3
+    TB2 <-->|Dispatch Strategi & Lock Barrier| TB3[TB 3: Resource Management<br/>3 Strategi & PyNVML Sampler]:::tb3
     TB3 <-->|Alokasi VRAM & Eksekusi Inferensi| GPU[GPU NVIDIA RTX 5060 8 GB<br/>Local AI Microservices]:::hw
 ```
 
@@ -28,7 +28,7 @@ flowchart LR
 ### 2.1 Aliran Percakapan Suara (Turn-Taking Voice Pipeline)
 1. **Input:** Mikrofon menangkap suara ucapan pengguna $\rightarrow$ VAD mendeteksi akhir suara.
 2. **TB1 ke TB2:** UI mengirim payload audio via WebSocket `/ws/audio` atau REST `/api/v1/infer/speech`.
-3. **TB2 ke TB3:** Orchestrator memvalidasi status model suara. Jika belum di VRAM, TB3 memuat model sesuai strategi aktif (A, B, C, atau D).
+3. **TB2 ke TB3:** Orchestrator memvalidasi status model suara. Jika belum di VRAM, TB3 memuat model sesuai strategi aktif (A: Naive, B: Pinned Swap, atau C: Prefetch).
 4. **Eksekusi AI:**
    - **STT (Faster-Whisper):** Mengubah gelombang audio menjadi teks transkripsi.
    - **LLM (Qwen/Llama GGUF):** Menerima teks dan konteks RAG, menghasilkan teks respons secara streaming.

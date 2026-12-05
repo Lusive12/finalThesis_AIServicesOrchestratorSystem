@@ -37,7 +37,7 @@ Diagram arsitektur umum sistem kios cerdas menggambarkan interaksi hierarkis dan
 ### 2. Alur Pengelolaan Sumber Daya & Eksekusi Model (Resource & Execution Flow)
 4. **Modul 4: Resource Management (Tugas Besar 3)**  
    Pengendali alokasi memori fisik GPU dan penjamin stabilitas sistem komputasi edge. Modul ini bertanggung jawab:
-   - Mengatur pembebanan model berdasarkan 4 strategi evaluasi: *(a) All-Resident*, *(b) Naive Load/Unload*, *(c) Pinned-Memory Swap*, dan *(d) Prefetch*.
+   - Mengatur pembebanan model berdasarkan 3 strategi evaluasi *apple-to-apple* (`ADR-008`): *(a) Naive Load/Unload*, *(b) Pinned-Memory Swap*, dan *(c) Prefetch*.
    - Menerapkan mekanisme penghalang (*barrier state transition*) untuk layanan visual bermemori besar (*Exclusive GPU Mode*).
    - Mengambil sampel metrik memori VRAM fisik ($V_{\text{peak}}$) dan utilisasi komputasi secara kontinu setiap 50–100 ms menggunakan pustaka resmi PyNVML (*Python NVIDIA Management Library*).
 5. **Modul 5: Eksekusi Model AI Lokal (Local AI Engine)**  

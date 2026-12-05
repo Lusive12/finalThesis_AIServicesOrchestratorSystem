@@ -2,12 +2,12 @@
 
 > **Bagian dari:** [implementation.md](file:///c:/Users/User/Documents/AntiGravity/proof-concept-smartkiosk/implementation.md)  
 > **Tahap:** Evaluasi Eksperimental Kuantitatif & Benchmark Komparatif  
-> **Target:** Otomasi Pengujian 4 Strategi, Uji Stabilitas 100 Giliran, Ekspor Log CSV/JSONL
+> **Target:** Otomasi Pengujian 3 Strategi (`ADR-008`), Uji Stabilitas 100 Giliran, Ekspor Log CSV/JSONL
 
 ---
 
 ## 1. Tujuan Dokumen
-1. Menyediakan skrip otomatisasi benchmark (*automated test harness*) untuk membandingkan empat strategi pengelolaan model GPU secara terkontrol dan objektif.
+1. Menyediakan skrip otomatisasi benchmark (*automated test harness*) untuk membandingkan tiga strategi pengelolaan model GPU secara terkontrol dan objektif (*apple-to-apple*, `ADR-008`).
 2. Memastikan protokol pengujian memenuhi kaidah ilmiah:
    - Pengulangan pengujian minimal **10 kali per kondisi** ($N \ge 10$).
    - Pengujian stabilitas hingga **100 giliran interaksi berturut-turut**.
@@ -41,7 +41,7 @@ import asyncio
 from datetime import datetime
 from src.resource_manager.strategy_executor import StrategyExecutor
 
-STRATEGIES = ["ALL_RESIDENT", "NAIVE_LOAD_UNLOAD", "PINNED_SWAP", "PREFETCH"]
+STRATEGIES = ["NAIVE_LOAD_UNLOAD", "PINNED_SWAP", "PREFETCH"]
 SERVICES_TO_TEST = ["speech_pipeline", "fashion_recommendation", "virtual_tryon", "photobooth"]
 REPETITIONS = 10
 

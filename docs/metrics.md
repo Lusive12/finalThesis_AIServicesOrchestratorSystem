@@ -1,12 +1,12 @@
 # METRICS.md — Spesifikasi dan Metrik Evaluasi Kinerja Sistem Orkestrasi
 
-Dokumen ini mendefinisikan secara resmi **5 Metrik Evaluasi Kinerja Inti** yang menjadi patokan (*baseline*) keberhasilan tugas akhir dalam menguji efektivitas 4 strategi pengelolaan siklus hidup model AI pada GPU lokal (NVIDIA RTX 5060 8 GB VRAM).
+Dokumen ini mendefinisikan secara resmi **5 Metrik Evaluasi Kinerja Inti** yang menjadi patokan (*baseline*) keberhasilan tugas akhir dalam menguji efektivitas 3 strategi pengelolaan siklus hidup model AI secara *apple-to-apple* (`ADR-008`) pada GPU lokal (NVIDIA RTX 5060 8 GB VRAM).
 
 > **Hubungan Antar-Dokumen:**
 > - Rencana pengujian dan checklist milestone dirujuk di [docs/checkpoint.md](file:///home/tugasakhir/TA%20Rendy/docs/checkpoint.md).
 > - Keputusan teknis arsitektur dan penanganan mode eksklusif dicatat di [docs/decisions.md](file:///home/tugasakhir/TA%20Rendy/docs/decisions.md).
 > - Master context proyek dan batas tanggung jawab TA merujuk ke [AGENT.md](file:///home/tugasakhir/TA%20Rendy/AGENT.md).
-> - Perancangan diagram alir 4 strategi merujuk ke [docs/architecture/strategy_comparison.md](file:///home/tugasakhir/TA%20Rendy/docs/architecture/strategy_comparison.md).
+> - Perancangan diagram alir 3 strategi merujuk ke [docs/architecture/strategy_comparison.md](file:///home/tugasakhir/TA%20Rendy/docs/architecture/strategy_comparison.md).
 > - Kaidah penulisan ilmiah dan visualisasi data merujuk ke [docs/writing/writing_guide.md](file:///home/tugasakhir/TA%20Rendy/docs/writing/writing_guide.md).
 
 ---
@@ -66,8 +66,9 @@ $$T_{\text{e2e}} = t_{\text{first\_response}} - t_{\text{input\_end}}$$
 
 Dekomposisi komponen latensi pada alur sekuensial multi-tahap (misal Model 1 $\rightarrow$ Model 2 $\rightarrow$ Model 3):
 $$T_{\text{e2e}} = \sum_{i=1}^{N} T_{\text{infer\_}i} + \sum_{j=1}^{N-1} T_{\text{swap\_}j} + T_{\text{network/buffer\_overhead}}$$
-- Pada **Strategi (a) All-Resident:** Seluruh $T_{\text{swap}} = 0$, sehingga $T_{\text{e2e}}$ murni merupakan akumulasi inferensi dan overhead minimal.
-- Pada **Strategi (d) Prefetch:** $T_{\text{swap}}$ berjalan secara tumpang tindih (*latency hiding*) di latar belakang, sehingga tidak menambah total waktu tunggu pengguna.
+- Pada **Strategi (a) Naive Load/Unload** *(baseline)*: Setiap perpindahan tahap menanggung penuh durasi $T_{\text{swap}}$ dari pembacaan disk SSD dan inisialisasi konteks.
+- Pada **Strategi (b) Pinned-Memory Swap:** $T_{\text{swap}}$ dipangkas secara signifikan karena bobot ditransfer langsung dari Host Pinned RAM via bus PCIe 3.0 x8 DMA (~`7,17 GB/s`).
+- Pada **Strategi (c) Prefetch:** $T_{\text{swap}}$ berjalan secara tumpang tindih (*latency hiding*) di latar belakang, sehingga tidak menambah total waktu tunggu pengguna.
 
 #### d. Kriteria Keberhasilan (Target PoC)
 - **Target Ideal:** $\le 2,0\text{ detik}$ per giliran interaksi percakapan.
@@ -98,12 +99,11 @@ $$T_{\text{swap}} = T_{\text{unload}} + T_{\text{verify\_vram}} + T_{\text{load\
 - $T_{\text{verify\_vram}}$: waktu konfirmasi pembebasan alokasi VRAM oleh driver GPU via NVML.
 - $T_{\text{load\_to\_ready}}$: waktu inisialisasi bobot model baru hingga siap menerima inferensi.
 
-#### d. Perilaku Metrik pada 4 Strategi Pengelolaan GPU
-Metrik ini berlaku untuk menguji seluruh strategi dari (a) hingga (d):
-- **(a) All-Resident:** $T_{\text{swap}} \approx 0\text{ detik}$ (karena semua model selalu siaga di VRAM).
-- **(b) Naive Load/Unload:** $T_{\text{swap}} \approx 2,0 - 5,0\text{ detik}$ (terhambat kecepatan I/O penyimpanan SSD dan inisialisasi context).
-- **(c) Pinned-Memory Swap:** $T_{\text{swap}} \approx 0,3 - 0,8\text{ detik}$ untuk model menengah (transfer langsung Host RAM $\rightarrow$ GPU VRAM via bus PCIe 3.0 x8 DMA terukur ~`7,17 GB/s` pada hardware aktual `X300-ITX`).
-- **(d) Prefetch:** $T_{\text{swap yang dirasakan pengguna}} \approx 0\text{ detik}$ (*latency hiding* berkat pemuatan paralel sebelum model aktif selesai).
+#### d. Perilaku Metrik pada 3 Strategi Pengelolaan GPU
+Metrik ini berlaku untuk menguji seluruh strategi dari (a) hingga (c) dengan set model identik (*apple-to-apple*, `ADR-008`):
+- **(a) Naive Load/Unload** *(baseline)*: $T_{\text{swap}} \approx 2,0 - 5,0\text{ detik}$ (terhambat kecepatan I/O penyimpanan SSD dan inisialisasi context).
+- **(b) Pinned-Memory Swap:** $T_{\text{swap}} \approx 0,3 - 0,8\text{ detik}$ untuk model menengah (transfer langsung Host RAM $\rightarrow$ GPU VRAM via bus PCIe 3.0 x8 DMA terukur ~`7,17 GB/s` pada hardware aktual `X300-ITX`).
+- **(c) Prefetch:** $T_{\text{swap yang dirasakan pengguna}} \approx 0\text{ detik}$ (*latency hiding* berkat pemuatan paralel sebelum model aktif selesai).
 
 #### e. Kriteria Keberhasilan (Target PoC)
 - Pergantian antar-model sekuensial: $\le 0,5\text{ detik}$ (Batas toleransi: $\le 1,0\text{ detik}$).
@@ -193,16 +193,15 @@ Di mana kegagalan didefinisikan jika terjadi salah satu dari:
 
 ---
 
-## 3. Matriks Perbandingan 4 Strategi Pengelolaan GPU terhadap 5 Metrik Inti
+## 3. Matriks Perbandingan 3 Strategi Pengelolaan GPU terhadap 5 Metrik Inti
 
-Tabel ini merangkum trade-off teoritis dan hipotesis eksperimen yang akan dibuktikan di Bab IV:
+Tabel ini merangkum trade-off teoritis dan hipotesis eksperimen *apple-to-apple* (set model identik, `ADR-008`) yang akan dibuktikan di Bab IV:
 
 | Strategi Pengelolaan GPU | 1. $T_{\text{swap}}$ (Swap Time) | 2. $T_{\text{infer}}$ (Inference Time) | 3. $T_{\text{e2e}}$ (Total Latency) | 4. $V_{\text{peak}}$ (Puncak VRAM) | 5. $SR$ (Tingkat Kestabilan) | Analisis Trade-off Rekayasa |
 |---|---|---|---|---|---|---|
-| **(a) All-Resident** | $\approx 0\text{ s}$ (Paling Cepat) | Cepat (karena model berbobot kecil) | Terendah ($\approx 1,5 - 2,0\text{ s}$) | Tertinggi ($\approx 7,0 - 7,5\text{ GB}$) | Rentan OOM jika model diperbesar | **Kelebihan:** Latensi instan.<br/>**Kelemahan:** Memaksa model berukuran kecil agar muat bersamaan di VRAM 8 GB. |
-| **(b) Naive Load/Unload** | 2,0 – 5,0 s (Paling Lambat) | Standar | Tertinggi ($> 5,0\text{ s}$) | Terendah ($\approx 2,5 - 4,0\text{ GB}$) | Sangat stabil dari OOM | **Kelebihan:** VRAM sangat longgar dan aman.<br/>**Kelemahan:** Terhambat I/O storage SSD, latensi melampaui batas wajar kiosk. |
-| **(c) Pinned-Memory Swap** | 0,2 – 0,5 s (Cepat via PCIe) | Standar | Rendah ($\approx 2,5 - 3,0\text{ s}$) | Dinamis (1 model di VRAM) | Bergantung ketersediaan Host RAM | **Kelebihan:** Waktu swap sangat cepat tanpa terhambat SSD.<br/>**Kelemahan:** Membutuhkan kapasitas Host RAM besar ($\ge 16 - 32\text{ GB}$) dan dukungan API runtime. |
-| **(d) Prefetch** | $\approx 0\text{ s}$ (*Latency Hiding*) | Standar | Sangat Rendah ($\approx 1,8 - 2,2\text{ s}$) | Menengah ($\approx 5,0 - 6,5\text{ GB}$) | Memerlukan sinkronisasi thread | **Kelebihan:** Latensi mendekati (a) namun dapat menggunakan model berkapasitas lebih baik.<br/>**Kelemahan:** Logika orkestrasi lebih kompleks untuk menangani konkurensi alokasi. |
+| **(a) Naive Load/Unload** *(Baseline)* | 2,0 – 5,0 s (Paling Lambat) | Standar | Tertinggi ($> 5,0\text{ s}$) | Terendah ($\approx 2,5 - 4,0\text{ GB}$) | Sangat stabil dari OOM | **Kelebihan:** VRAM sangat longgar dan aman.<br/>**Kelemahan:** Terhambat I/O storage SSD, latensi melampaui batas wajar kiosk. |
+| **(b) Pinned-Memory Swap** | 0,3 – 0,8 s (Cepat via PCIe 3.0 x8) | Standar | Rendah ($\approx 2,5 - 3,0\text{ s}$) | Dinamis (1 model di VRAM) | Bergantung ketersediaan Host RAM | **Kelebihan:** Waktu swap jauh lebih cepat tanpa terhambat SSD.<br/>**Kelemahan:** Membutuhkan kapasitas Host RAM besar (terverifikasi 31,26 GiB) dan dukungan API runtime. |
+| **(c) Prefetch** | $\approx 0\text{ s}$ (*Latency Hiding*) | Standar | Terendah ($\approx 1,8 - 2,2\text{ s}$) | Menengah ($\approx 5,0 - 6,5\text{ GB}$) | Memerlukan sinkronisasi thread | **Kelebihan:** Latensi paling rendah pada set model yang sama tanpa mengorbankan ukuran model.<br/>**Kelemahan:** Logika orkestrasi lebih kompleks untuk menangani konkurensi alokasi. |
 
 ---
 

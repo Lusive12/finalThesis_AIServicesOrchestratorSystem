@@ -52,7 +52,7 @@ python run.py server --host 127.0.0.1 --port 8000
 # 3. Menjalankan UI Kiosk di Chromium Fullscreen:
 python run.py kiosk
 
-# 4. Menjalankan Benchmark Evaluasi 4 Strategi GPU:
+# 4. Menjalankan Benchmark Evaluasi 3 Strategi GPU (ADR-008):
 python run.py benchmark --strategy all --rounds 10
 ```
 
