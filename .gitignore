@@ -19,6 +19,10 @@ ENV/
 *.gguf
 *.safetensors
 
+# Node / Frontend
+node_modules/
+src/kiosk_web/dist/
+
 # OS & Editor
 .DS_Store
 Thumbs.db
