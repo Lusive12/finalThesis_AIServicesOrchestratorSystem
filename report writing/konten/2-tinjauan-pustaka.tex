@@ -1,0 +1,86 @@
+\chapter{TINJAUAN PUSTAKA}
+
+% Ubah konten-konten berikut sesuai dengan isi dari tinjauan pustaka
+\section{Hasil penelitian/perancangan terdahulu}
+Pada bagian ini, akan dibahas hasil penelitian terdahulu yang relevan dengan penelitian
+yang akan dilakukan. Penelitian terdahulu tersebut akan dibahas berdasarkan metode yang
+digunakan, hasil yang diperoleh, dan kesimpulan yang diambil.
+
+\subsection{CEC: A Containerized Edge Computing Framework for Dynamic Resource Provisioning}
+Hu et al. [5] mengembangkan CEC (*Containerized Edge Computing*), sebuah kerangka kerja berbasis kontainer untuk menyediakan sumber daya secara dinamis pada server edge. Penelitian ini dilatarbelakangi oleh perubahan beban permintaan layanan dan keterlambatan aktivasi kontainer yang dapat memengaruhi latensi layanan serta efisiensi pemanfaatan sumber daya.
+
+Metode yang digunakan adalah menggabungkan algoritma prediksi permintaan layanan secara periodik dengan mekanisme *resource pre-provisioning* berbasis pengendali adaptif. Kebutuhan sumber daya kontainer dipersiapkan berdasarkan distribusi permintaan yang diprediksi. Evaluasi melalui simulasi dan eksperimen pada lingkungan pengujian menunjukkan bahwa mekanisme yang diusulkan dapat meningkatkan akurasi prediksi serta menghasilkan latensi layanan lebih rendah dan utilisasi sumber daya lebih tinggi dibandingkan pendekatan pembanding [5].
+
+Hasil dari penelitian ini memiliki relevansi tinggi karena membahas pengelolaan kontainer, waktu aktivasi layanan, dan efisiensi sumber daya pada komputasi edge. Perbedaannya terletak pada mekanisme dan lingkup penerapan. CEC berfokus pada penyediaan sumber daya berdasarkan prediksi permintaan, sedangkan tugas akhir ini berfokus pada orkestrasi layanan AI dalam satu smart kiosk berbasis Linux, termasuk pengelolaan siklus hidup layanan dan penggunaan GPU lokal. Oleh karena itu, CEC menjadi acuan untuk memahami hubungan pengelolaan kontainer dengan kinerja sistem tanpa mengharuskan penerapan algoritma prediksi permintaan yang sama.
+
+\subsection{SensiX++: Bringing MLOps and Multi-Tenant Model Serving to Sensory Edge Devices}
+Min et al. [4] mengembangkan SensiX++, sistem *multi-tenant model serving* dengan kemampuan MLOps terintegrasi untuk perangkat edge, seperti kamera, mikrofon, dan sensor IoT. Sistem ini mengintegrasikan pengelolaan siklus hidup sensor, transformasi data, eksekusi model, serta penyediaan hasil inferensi melalui microservices dan REST API [4].
+
+Metode yang digunakan adalah koordinator data, *resource-aware model server*, dan penjadwal adaptif untuk mengelola beberapa model pada akselerator heterogen. Evaluasi terhadap sepuluh model visi komputer dan akustik menggunakan perangkat seperti NVIDIA Jetson AGX dan Coral TPU menunjukkan kemampuan sistem dalam mengelola eksekusi multi-tenant serta mengurangi kompleksitas operasional model pada perangkat edge [4].
+
+Hasil dari penelitian ini memiliki relevansi tinggi karena membahas pengelolaan beberapa model AI pada perangkat dengan sumber daya terbatas. Namun, penelitian tersebut berfokus pada perangkat sensor, otomatisasi pipeline data, dan penjadwalan eksekusi model. Sebaliknya, tugas akhir ini berfokus pada orkestrasi layanan AI dalam satu smart kiosk, termasuk integrasi layanan, perpindahan layanan, dan pengelolaan siklus hidup model berdasarkan kebutuhan operasional. Dengan demikian, SensiX++ menjadi acuan untuk memahami pengelolaan model AI lokal tanpa mengharuskan seluruh mekanisme internalnya diterapkan.
+
+
+\subsection{Exploring GPU Sharing Techniques for Edge AI Smart City Applications}
+Woo et al. [3] meneliti teknik penggunaan bersama GPU untuk aplikasi AI pada perangkat edge. Penelitian ini menggunakan NVIDIA Jetson AGX Orin untuk mengkaji pengaruh pelaksanaan beberapa beban kerja AI terhadap waktu penyelesaian pekerjaan, penggunaan memori, dan utilisasi GPU [3].
+
+Metode yang digunakan adalah membandingkan pendekatan threading dan multiprocessing menggunakan beban kerja deteksi objek berbasis YOLOv8. Hasilnya menunjukkan bahwa threading dapat mengurangi penggunaan memori melalui berbagi konteks CUDA, sedangkan multiprocessing dapat meningkatkan utilisasi GPU dan memperpendek waktu inferensi pada skenario tertentu. Namun, kedua pendekatan memiliki keterbatasan akibat persaingan sumber daya dan overhead sinkronisasi. Pada kondisi tertentu, peningkatan jumlah beban kerja secara bersamaan justru menurunkan kinerja [3].
+
+Hasil dari penelitian ini memiliki relevansi tinggi karena menjelaskan risiko persaingan sumber daya ketika beberapa layanan AI menggunakan GPU lokal. Perbedaannya, penelitian tersebut berfokus pada teknik berbagi GPU, sedangkan tugas akhir ini berfokus pada orkestrasi layanan AI dalam smart kiosk. Pemahaman mengenai persaingan sumber daya digunakan sebagai dasar untuk mengatur aktivasi dan penghentian layanan. Evaluasi diarahkan pada penggunaan GPU dan VRAM, waktu perpindahan layanan, waktu respons, serta kestabilan sistem, bukan pengembangan mekanisme berbagi GPU tingkat rendah.
+
+
+% \section{Teori/Konsep Dasar}
+% Contoh penggunaan referensi dari pustaka
+% Newton pernah merumuskan \parencite{Newton1687} bahwa 
+% Contoh penggunaan referensi dari persamaan
+% Kemudian menjadi persamaan seperti pada persamaan \ref{eq:FirstLaw}.
+
+% Contoh pembuatan persamaan
+% \begin{equation}
+%   % Label referensi dari persamaan yang dibuat
+%   \label{eq:FirstLaw}
+%   % Baris kode persamaan yang dibuat
+%   \sum \mathbf{F} = 0\; \Leftrightarrow\; \frac{\mathrm{d} \mathbf{v} }{\mathrm{d}t} = 0.
+% \end{equation}
+
+\section{Smart Kiosk}
+Smart kiosk merupakan kios layanan mandiri yang mengintegrasikan perangkat komputasi, antarmuka interaktif, dan perangkat lunak untuk menyediakan layanan kepada pengguna. Integrasi AI memungkinkan kios menjalankan fungsi seperti rekomendasi, pengenalan objek, dan pemrosesan masukan pengguna.
+
+Chen et al. [1] mengembangkan MiniDeep, platform AI edge yang menerapkan model deep learning pada sistem kios restoran cepat saji. Penelitian tersebut menunjukkan penerapan integrasi layanan AI dengan antarmuka kios melalui arsitektur cloud-edge [1].
+
+Dalam tugas akhir ini, smart kiosk menjadi platform yang mengintegrasikan beberapa layanan AI melalui satu antarmuka. Sistem membutuhkan orkestrator untuk mengoordinasikan akses pengguna, aktivasi layanan, dan penggunaan sumber daya lokal.
+
+\section{Edge Computing dan Local AI Inference}
+Edge computing merupakan paradigma komputasi yang menempatkan pemrosesan data dekat dengan sumber data atau pengguna untuk mengurangi ketergantungan terhadap infrastruktur cloud dan komunikasi jarak jauh. *Local AI inference* adalah proses menjalankan model AI pada perangkat lokal untuk menghasilkan prediksi berdasarkan data masukan.
+
+Chiang et al. [6] menjelaskan bahwa komputasi edge dapat mengurangi latensi komunikasi, tetapi menimbulkan tantangan dalam pengelolaan layanan dan sumber daya. MiniDeep [1] juga menunjukkan penerapan inferensi AI pada perangkat edge dalam sistem kios.
+
+Pada penelitian ini, inferensi lokal digunakan agar layanan AI dapat berjalan pada perangkat smart kiosk berbasis Linux. Keterbatasan CPU, GPU, dan memori menjadi pertimbangan dalam mengatur layanan yang aktif.
+
+\subsection{Microservices}
+Microservices merupakan arsitektur yang membagi aplikasi menjadi layanan-layanan kecil dengan tanggung jawab fungsional tertentu. Setiap layanan dapat dikembangkan, dijalankan, dan dikelola secara relatif independen serta berkomunikasi melalui antarmuka yang ditentukan, seperti REST API.
+
+Velepucha dan Flores [7] membahas prinsip modularitas, pola desain, serta kelebihan dan tantangan arsitektur microservices. Pemisahan layanan mendukung pemeliharaan dan pengembangan modular, tetapi juga menambah kebutuhan komunikasi dan pengelolaan komponen.
+
+Dalam tugas akhir ini, microservices digunakan untuk memisahkan layanan AI berdasarkan fungsinya. Orkestrator mengoordinasikan akses ke layanan tersebut pada satu perangkat Linux, sehingga setiap layanan dapat dikelola tanpa harus menggabungkan seluruh fungsi ke dalam satu aplikasi monolitik.
+
+\section{Containerization}
+Containerization merupakan teknik pengemasan aplikasi beserta dependensinya ke dalam lingkungan eksekusi terisolasi yang berbagi kernel sistem operasi host. Pada Linux, mekanisme seperti namespaces dan control groups (cgroups) mendukung isolasi proses serta pengaturan sumber daya [8], [9].
+
+Hu et al. [5] mengkaji penggunaan kontainer untuk penyediaan sumber daya edge, sedangkan Min et al. [4] menggunakan kontainer untuk mendukung eksekusi model AI. Kontainer membantu menjaga konsistensi lingkungan layanan, tetapi aktivasi kontainer dan pemuatan model tetap dapat menimbulkan overhead.
+
+Penelitian ini menggunakan containerization untuk mengemas layanan AI agar lebih mudah diterapkan dan dikelola secara terpisah. Dukungan GPU perlu dikonfigurasi melalui runtime yang sesuai, misalnya NVIDIA Container Toolkit, agar layanan di dalam kontainer dapat mengakses GPU host [10].
+
+\section{Service orchestration}
+Service orchestration merupakan koordinasi layanan untuk memastikan setiap komponen dijalankan sesuai kebutuhan operasional sistem. Proses ini dapat mencakup aktivasi dan penghentian layanan, pengelolaan dependensi, pemantauan status, serta pengaturan urutan eksekusi.
+
+Chiang et al. [6] membahas orkestrasi dan pengelolaan sumber daya pada komputasi edge, sedangkan Hu et al. [5] meneliti penyediaan sumber daya kontainer secara dinamis. Keduanya menjadi landasan untuk memahami hubungan antara koordinasi layanan dan efisiensi sumber daya.
+
+Dalam penelitian ini, orkestrator berjalan pada Linux dan mengoordinasikan layanan AI pada satu smart kiosk. Ketika pengguna memilih fungsi tertentu, orkestrator dapat mengaktifkan layanan yang dibutuhkan dan menghentikan layanan yang tidak lagi diperlukan. Pendekatan ini ditujukan untuk mengelola penggunaan sumber daya lokal, bukan mengorkestrasi banyak server terdistribusi.
+
+\section{GPU, VRAM, dan Resource Contention}
+GPU merupakan perangkat pemrosesan paralel yang banyak digunakan untuk inferensi AI. VRAM adalah memori GPU yang digunakan untuk menyimpan parameter model, data, dan kebutuhan komputasi lainnya. *Resource contention* terjadi ketika beberapa beban kerja bersaing menggunakan sumber daya komputasi yang sama.
+
+Woo et al. [3] menunjukkan bahwa teknik berbagi GPU memiliki kompromi antara penggunaan memori, utilisasi GPU, dan waktu inferensi. Min et al. [4] juga membahas tantangan pengelolaan beberapa model AI pada perangkat edge dengan sumber daya terbatas.
+
+Dalam tugas akhir ini, GPU dan VRAM menjadi sumber daya yang diperhatikan oleh orkestrator. Aktivasi dan penghentian layanan secara terkoordinasi dapat mengurangi kebutuhan menjalankan banyak model secara bersamaan. Namun, strategi tersebut juga dapat menambah waktu pemuatan model ketika layanan diaktifkan kembali.
