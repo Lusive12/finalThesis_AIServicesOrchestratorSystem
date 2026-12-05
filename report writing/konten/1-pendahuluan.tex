@@ -1,0 +1,58 @@
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+
+% Ubah paragraf-paragraf berikut sesuai dengan latar belakang dari tugas akhir
+Perkembangan teknologi digital mendorong transformasi kiosk konvensional menjadi smart kiosk yang mampu menyediakan layanan interaktif berbasis teknologi komputasi. Integrasi kecerdasan buatan (\textit{Artificial Intelligence} atau AI) memungkinkan perangkat tersebut menghadirkan berbagai fungsi, seperti pengenalan visual, pemrosesan bahasa, dan sistem rekomendasi, untuk mendukung interaksi yang lebih adaptif dengan pengguna [1]. Seiring dengan meningkatnya kebutuhan terhadap layanan tersebut, satu perangkat smart kiosk berpotensi menjalankan beberapa aplikasi AI dengan fungsi yang berbeda. Kondisi ini menuntut sistem yang tidak hanya mampu menyediakan berbagai layanan, tetapi juga mengelola operasionalnya secara terintegrasi dan menjaga kestabilan selama digunakan.
+
+Salah satu aspek penting dalam penerapan AI pada smart kiosk adalah penentuan lingkungan komputasi untuk menjalankan layanan. Pemrosesan melalui \textit{cloud computing} memungkinkan aplikasi memanfaatkan sumber daya komputasi eksternal, sedangkan edge computing memungkinkan pemrosesan dilakukan lebih dekat dengan pengguna, termasuk secara langsung pada perangkat lokal [2]. Pemrosesan lokal berpotensi mengurangi ketergantungan terhadap komunikasi jaringan untuk proses inferensi, tetapi kebutuhan komputasinya harus dipenuhi oleh perangkat yang digunakan. Sebaliknya, penggunaan layanan awan dapat melibatkan ketergantungan terhadap konektivitas jaringan serta biaya yang bergantung pada penyedia dan pola penggunaan layanan. Oleh karena itu, penerapan AI lokal pada smart kiosk memerlukan pengelolaan sumber daya yang memadai agar berbagai layanan dapat dijalankan secara efektif.
+
+Kebutuhan pengelolaan sumber daya tersebut menjadi semakin penting ketika beberapa layanan AI dijalankan pada perangkat yang sama. Model AI dapat menggunakan kapasitas memori dan komputasi GPU yang cukup besar, sehingga eksekusi beberapa model secara bersamaan berpotensi menimbulkan persaingan sumber daya \textit{(resource contention)}. Kondisi ini dapat memengaruhi waktu respons, kebutuhan memori, dan kestabilan operasional sistem, terutama ketika kapasitas perangkat terbatas [3], [4]. Dengan demikian, menjalankan seluruh layanan AI secara bersamaan tidak selalu menjadi pendekatan yang sesuai untuk setiap skenario penggunaan. Diperlukan mekanisme yang mampu mengatur layanan mana yang perlu dijalankan atau dihentikan sesuai kebutuhan, sekaligus mempertimbangkan ketersediaan sumber daya komputasi lokal.
+
+Untuk menjawab kebutuhan tersebut, pendekatan \textit{microservices} dapat digunakan untuk memisahkan aplikasi menjadi layanan-layanan yang memiliki fungsi dan tanggung jawab tertentu serta berkomunikasi melalui antarmuka yang terdefinisi [2], [4]. Namun, pemisahan aplikasi menjadi beberapa layanan belum cukup untuk memastikan seluruh layanan dapat beroperasi secara terkoordinasi. Diperlukan sistem orkestrasi yang mengelola siklus hidup layanan, memantau status operasional, dan mengoordinasikan penggunaan layanan sesuai kebutuhan aplikasi [5]. Dalam konteks smart kiosk, orkestrasi memungkinkan pengelolaan beberapa layanan AI dilakukan melalui satu sistem terpadu, termasuk pengaturan aktivasi dan penghentian layanan untuk membantu mengendalikan penggunaan sumber daya. Dengan pendekatan tersebut, kompleksitas pengoperasian beberapa layanan dapat dikelola tanpa mengharuskan seluruh layanan aktif secara bersamaan.
+
+Berdasarkan permasalahan tersebut, penelitian ini berfokus pada pengembangan Sistem Orkestrasi Layanan AI Berbasis Microservices pada Sistem Smart Kiosk yang dijalankan pada sistem operasi Linux. Sistem ini ditujukan untuk mengintegrasikan beberapa layanan AI ke dalam satu aplikasi desktop serta mengoordinasikan operasional layanan melalui mekanisme orkestrasi. Pengelolaan sumber daya GPU lokal menjadi salah satu fokus utama, khususnya dalam pengaturan siklus hidup layanan pada perangkat yang menggunakan NVIDIA GeForce RTX 5060. Evaluasi dilakukan dengan mengukur penggunaan CPU, RAM, GPU, dan VRAM, waktu pemuatan dan pergantian layanan, waktu respons, serta kestabilan operasional sistem. Hasil evaluasi diharapkan dapat menunjukkan kemampuan sistem orkestrasi dalam mendukung pengoperasian beberapa layanan AI secara terkoordinasi pada smart kiosk dengan sumber daya komputasi lokal yang terbatas.
+
+\section{Rumusan Masalah}
+Berdasarkan identifikasi pada latar belakang, maka rumusan masalah dalam penelitian ini adalah:
+\begin{enumerate}[label=\alph*.]
+    \item Bagaimana mengembangkan sistem orkestrasi layanan AI berbasis microservices untuk mengintegrasikan beberapa layanan AI pada sistem smart kiosk?
+    \item Bagaimana mengelola siklus hidup layanan AI dan penggunaan sumber daya GPU lokal agar layanan dapat dijalankan sesuai kebutuhan operasional smart kiosk?
+    \item Bagaimana kinerja sistem orkestrasi yang dikembangkan berdasarkan penggunaan sumber daya komputasi, waktu pemuatan dan perpindahan layanan, waktu respons, serta stabilitas sistem?
+\end{enumerate}
+
+
+\section{Batasan Masalah atau Ruang Lingkup}
+Untuk menjaga agar penelitian ini tetap fokus dan terarah, ditetapkan beberapa batasan masalah sebagai berikut:
+\begin{enumerate}[label=\alph*.]
+    \item \textbf{Lingkungan sistem}: Penelitian dilakukan pada satu perangkat smart kiosk yang menjalankan sistem operasi Linux. Pengelolaan klaster multi-node dan orkestrasi layanan pada infrastruktur cloud tidak menjadi bagian dari implementasi.
+    \item \textbf{Perangkat keras}: Pengujian menggunakan perangkat dengan GPU lokal NVIDIA GeForce RTX 5060. Hasil pengujian merepresentasikan lingkungan perangkat keras dan konfigurasi yang digunakan selama penelitian.
+    \item \textbf{Layanan AI}: Penelitian menggunakan layanan atau model AI yang telah tersedia dan/atau dikembangkan oleh anggota tim terkait. Pengembangan model AI baru, pelatihan model dari awal, serta evaluasi akurasi model bukan fokus utama penelitian.
+    \item \textbf{Pendekatan layanan}: Layanan AI dikelola menggunakan pendekatan microservices. Setiap layanan yang dikategorikan sebagai microservice harus memiliki fungsi dan antarmuka komunikasi yang jelas. Penggunaan container dapat mendukung isolasi dan pengemasan layanan, tetapi bukan satu-satunya kriteria penentuan arsitektur microservices.
+    \item \textbf{Fungsi orkestrasi}: Sistem berfokus pada integrasi layanan, pengelolaan siklus hidup layanan, pemantauan status layanan, dan koordinasi permintaan pengguna menuju layanan yang sesuai.
+    \item \textbf{Pengelolaan GPU}: Pengelolaan sumber daya GPU dibatasi pada tingkat aplikasi dan siklus hidup layanan atau model, seperti menjalankan, menghentikan, memuat, atau melepas model sesuai kebutuhan. Penelitian tidak mencakup modifikasi driver GPU, virtualisasi GPU, pengaturan tingkat kernel, maupun pengembangan penjadwal GPU tingkat rendah.
+    \item \textbf{Antarmuka pengguna}: Antarmuka dirancang sebagai aplikasi desktop layar penuh dengan orientasi potret 9:16 untuk penggunaan pada smart kiosk berbasis layar sentuh. Interaksi suara dan gestur tidak menjadi bagian inti implementasi.
+    \item \textbf{Evaluasi kinerja}: Evaluasi mencakup penggunaan CPU, RAM, GPU, dan VRAM; waktu pemuatan layanan atau model; waktu perpindahan layanan; waktu respons inferensi; serta indikator kegagalan dan stabilitas sistem. Metrik akhir disesuaikan dengan instrumen pemantauan dan skenario pengujian yang tersedia.
+    \item \textbf{Batas evaluasi}: Penelitian tidak berfokus pada perbandingan total biaya cloud dengan komputasi lokal, pengukuran akurasi model AI, atau perbandingan berbagai metode penjadwalan GPU tingkat rendah. Evaluasi usability antarmuka dapat digunakan sebagai evaluasi pendukung apabila dilaksanakan.
+\end{enumerate}
+
+\section{Tujuan}
+Penelitian Tugas Akhir ini bertujuan untuk mengatasi permasalahan yang telah dirumuskan.
+Tujuan tersebut adalah sebagai berikut:
+
+\begin{enumerate}[label=\alph*.]
+    \item Mengembangkan sistem orkestrasi layanan AI berbasis microservices untuk mengintegrasikan beberapa layanan AI pada sistem smart kiosk.
+    \item Menerapkan mekanisme pengelolaan siklus hidup layanan AI dan penggunaan sumber daya GPU lokal sesuai kebutuhan operasional smart kiosk.
+    \item Mengevaluasi kinerja sistem berdasarkan penggunaan sumber daya komputasi, waktu pemuatan dan perpindahan layanan, waktu respons, serta stabilitas sistem.
+\end{enumerate}
+
+
+\section{Manfaat}
+
+% Ubah paragraf berikut sesuai dengan tujuan penelitian dari tugas akhir
+\subsection{Manfaat Teoritis}
+Penelitian ini diharapkan dapat menambah kajian mengenai penerapan orkestrasi layanan AI berbasis microservices pada perangkat edge dengan sumber daya komputasi lokal. Penelitian juga dapat memberikan gambaran mengenai hubungan antara pengelolaan siklus hidup layanan AI, penggunaan sumber daya GPU, dan kinerja operasional sistem smart kiosk.
+
+\subsection{Manfaat Praktis}
+Penelitian ini diharapkan menghasilkan sistem yang dapat digunakan untuk mengintegrasikan beberapa layanan AI dalam satu lingkungan smart kiosk, serta menyediakan mekanisme pengelolaan layanan yang lebih terkoordinasi. Selain itu, hasil evaluasi dapat menjadi bahan pertimbangan dalam menentukan strategi pengelolaan layanan AI pada perangkat dengan keterbatasan sumber daya lokal.
+
