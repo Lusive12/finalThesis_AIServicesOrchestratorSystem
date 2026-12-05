@@ -2,8 +2,10 @@
 
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.orchestrator.gateway import WebSocketConnectionManager, create_gateway_router
@@ -68,7 +70,16 @@ def create_app() -> FastAPI:
         except WebSocketDisconnect:
             ws_manager.disconnect(websocket)
 
-    # Mount UI static files if directory exists
+    # Mount built React+3D Kiosk UI at /kiosk if dist/ exists
+    kiosk_dist = Path("src/kiosk_web/dist")
+    if kiosk_dist.is_dir():
+        app.mount("/kiosk", StaticFiles(directory=str(kiosk_dist), html=True), name="kiosk")
+
+        @app.get("/", include_in_schema=False)
+        async def root_redirect():
+            return RedirectResponse(url="/kiosk/")
+
+    # Mount legacy static UI at /ui if directory exists
     try:
         app.mount("/ui", StaticFiles(directory="src/kiosk_ui", html=True), name="ui")
     except Exception as e:
