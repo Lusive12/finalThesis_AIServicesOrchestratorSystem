@@ -1,0 +1,130 @@
+{
+  "audit_date": "2026-11-30",
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-43-generic x86_64",
+  "hostname": "tugasakhir-X600-ITX",
+  "motherboard": {
+    "vendor": "ASRock",
+    "board_name": "X300-ITX",
+    "bios_version": "P1.70"
+  },
+  "cpu": {
+    "model": "AMD Ryzen 5 5600 6-Core Processor",
+    "cores": 6,
+    "threads": 12,
+    "max_mhz": 4470.51
+  },
+  "ram": {
+    "total_gib": 31.26,
+    "available_gib": 27.17,
+    "used_gib": 4.09,
+    "memcpy_512mb_gib_s": {
+      "mean": 15.88,
+      "min": 13.91,
+      "max": 17.53
+    }
+  },
+  "storage": {
+    "device": "PNY CS2241 1TB SSD",
+    "root_mount_total_gib": 457,
+    "root_mount_used_gib": 383,
+    "root_mount_avail_gib": 51,
+    "direct_io_1gib_write_gb_s": 2.5,
+    "direct_io_1gib_cold_read_gb_s": 3.1
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060",
+    "total_vram_mib": 8151,
+    "driver_version": "595.99.02",
+    "cuda_version": "13.2",
+    "pcie_link_current": "Gen 3 x8 (8.0 GT/s)",
+    "pcie_link_device_max": "Gen 5 x16 (32.0 GT/s)",
+    "pcie_link_host_max": "Gen 3",
+    "pcie_512mib_gb_s": {
+      "pageable_h2d_mean": 7.11,
+      "pageable_d2h_mean": 7.22,
+      "pinned_h2d_mean": 7.17,
+      "pinned_d2h_mean": 7.24
+    },
+    "nvml_3s_baseline": {
+      "samples": 60,
+      "interval_ms": 50,
+      "used_mb": 1046.38,
+      "free_mb": 7104.62,
+      "temp_c": 53,
+      "power_w": 30.93,
+      "power_cap_w": 145.0
+    },
+    "nvidia_smi_fb_used_mib": 587,
+    "active_processes": [
+      {
+        "pid": 1880,
+        "type": "G",
+        "name": "Xorg",
+        "mib": 97
+      },
+      {
+        "pid": 2432,
+        "type": "G",
+        "name": "gnome-shell",
+        "mib": 33
+      },
+      {
+        "pid": 3342,
+        "type": "G",
+        "name": "xdg-desktop-portal-gnome",
+        "mib": 2
+      },
+      {
+        "pid": 921134,
+        "type": "C",
+        "name": "python3 /aio/ds/runner.py",
+        "mib": 404
+      }
+    ]
+  },
+  "gateway_baseline_ms": {
+    "GET /health": {
+      "mean": 0.3,
+      "max": 0.4
+    },
+    "GET /services": {
+      "mean": 0.43,
+      "max": 0.5
+    },
+    "GET /api/services": {
+      "mean": 0.31,
+      "max": 0.33
+    },
+    "GET /api/kiosk-config": {
+      "mean": 0.29,
+      "max": 0.39
+    },
+    "POST /api/v1/mode/switch": {
+      "mean": 0.45,
+      "max": 0.96
+    }
+  },
+  "peripherals_and_software": {
+    "display_connected": "LG ULTRAWIDE HDMI-0 2560x1080 (touchscreen 32-inch not connected yet)",
+    "cameras": [
+      "/dev/video0 OBSBOT Meet 2 (MJPG 1080p@60/4K@30)",
+      "/dev/video2 GENERAL WEBCAM (MJPG 1080p@30)"
+    ],
+    "audio_capture": [
+      "OBSBOT Meet 2 USB Audio",
+      "ALC897 Analog"
+    ],
+    "audio_playback": [
+      "HDA NVidia HDMI 0",
+      "ALC897 Analog"
+    ],
+    "docker": "29.9.2 (nvidia runtime configured)",
+    "browsers_installed": [
+      "firefox 161.0-1",
+      "brave-browser"
+    ],
+    "chromium_installed": false,
+    "venv_torch_installed": false
+  }
+}

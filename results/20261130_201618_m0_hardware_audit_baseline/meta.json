@@ -1,0 +1,16 @@
+{
+  "name": "m0_hardware_audit",
+  "tag": "baseline",
+  "status": "ok",
+  "start_time": 1796044578.673364,
+  "command": "-",
+  "args": {
+    "no_ai_models": true
+  },
+  "git_commit": "unknown",
+  "gpu_info": "NVIDIA GeForce RTX 5060, 595.99.02, 8151 MiB",
+  "python_version": "3.12.3",
+  "os": "Linux 7.0.0-43-generic",
+  "input_hashes": {},
+  "duration_seconds": 0.021
+}
