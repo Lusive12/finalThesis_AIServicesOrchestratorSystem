@@ -25,7 +25,8 @@ def cmd_server(args):
 
 
 def cmd_kiosk(args):
-    kiosk_url = f"http://{args.host}:{args.port}/ui/index.html"
+    kiosk_path = "/kiosk/" if os.path.isdir(os.path.join("src", "kiosk_web", "dist")) else "/ui/index.html"
+    kiosk_url = f"http://{args.host}:{args.port}{kiosk_path}"
     print(f"[*] Meluncurkan Chromium Kiosk Mode menuju: {kiosk_url}")
     cmd = [
         "chromium-browser",
