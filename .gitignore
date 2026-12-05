@@ -16,9 +16,26 @@ ENV/
 
 # OS & Editor
 .DS_Store
+__MACOSX/
+._*
 Thumbs.db
 .vscode/
 .idea/
+
+# LaTeX build artifacts
+report writing/*.aux
+report writing/*.bbl
+report writing/*.bcf
+report writing/*.blg
+report writing/*.fdb_latexmk
+report writing/*.fls
+report writing/*.lof
+report writing/*.log
+report writing/*.lot
+report writing/*.out
+report writing/*.run.xml
+report writing/*.synctex.gz
+report writing/*.toc
 
 #Skills
 /.agents
