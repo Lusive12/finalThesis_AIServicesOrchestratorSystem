@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#081426">
+  <title>Smart Kiosk — AI Experience</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <button class="brand" id="brandHome" aria-label="Kembali ke beranda"><span class="brand-mark">S<span>·</span></span><span><b>SMART KIOSK</b><small>AI EXPERIENCE HUB</small></span></button>
+    <div class="top-status"><span class="live-dot"></span><span id="connectionLabel">MENGHUBUNGKAN</span><span class="status-divider"></span><span id="clock">--:--</span></div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
