@@ -1,0 +1,297 @@
+\chapter{METODOLOGI}
+
+% Ubah konten-konten berikut sesuai dengan isi dari metodologi
+
+\section{Metode yang digunakan}
+Penelitian ini menggunakan metode pengembangan sistem dan pengujian eksperimental. Penelitian dilakukan untuk mengembangkan sistem orkestrasi layanan AI berbasis microservices pada smart kiosk berbasis Linux. Secara spesifik, penelitian berfokus pada pengelolaan siklus hidup layanan AI yang dijalankan secara lokal menggunakan GPU NVIDIA RTX 5060. Kinerja sistem dievaluasi dengan membandingkan penggunaan sumber daya komputasi, waktu pemuatan dan perpindahan layanan, serta latensi inferensi pada skenario beberapa layanan aktif bersamaan dan satu layanan aktif pada satu waktu.
+
+\subsection{Alur Penelitian}
+Pelaksanaan penelitian ini dilakukan melalui pendekatan rekayasa perangkat lunak sistem yang dilanjutkan dengan evaluasi eksperimental kuantitatif pada perangkat keras aktual. Tahapan penelitian dibagi menjadi delapan langkah sistematis sebagaimana diilustrasikan pada diagram alur penelitian, dimulai dari verifikasi lingkungan perangkat keras hingga analisis data hasil pengujian.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{sampul/gambar/bab3_05_tahapan_pelaksanaan_penelitian.png}
+    \caption{Diagram Alur Penelitian Sistem Orkestrasi Smart Kiosk.}
+    \label{fig:alur_penelitian}
+\end{figure}
+
+\subsubsection{Verifikasi Perangkat Keras dan Lingkungan Sistem}
+Tahap awal dilakukan dengan memverifikasi spesifikasi fisik perangkat komputasi edge dan periferal kios cerdas. Verifikasi mencakup pemeriksaan arsitektur motherboard (ASRock DeskMeet), generasi dan jalur antarmuka PCIe, kapasitas serta tipe modul RAM (DDR5), versi driver grafis NVIDIA pendukung arsitektur Blackwell, pustaka CUDA, serta ketersediaan sistem operasi Linux Ubuntu. Selain unit komputasi, dilakukan pula pengujian fungsionalitas periferal masukan dan keluaran yang meliputi antarmuka layar sentuh potret 32 inci melalui koneksi HDMI dan USB sentuh, mikrofon USB array, kamera USB 1080p, dan pengeras suara. Tahap ini bertujuan memastikan seluruh komponen fisik dikenali oleh sistem operasi sebelum integrasi perangkat lunak dimulai.
+
+\subsubsection{Pemilihan dan Pengujian Mandiri Model AI}
+Model-model AI yang digunakan dalam penelitian ini tidak dilatih dari awal, melainkan memanfaatkan implementasi model siap pakai yang tersedia secara terbuka (open-weight) sesuai dengan domain interaksi kios cerdas. Pemilihan model didasarkan pada kesesuaian tugas, kompatibilitas runtime pada sistem operasi Linux dan GPU NVIDIA RTX 5060, kebutuhan memori VRAM, serta ketersediaan antarmuka pemanggilan lokal tanpa ketergantungan API komputasi awan. Setiap kandidat model diuji secara mandiri (standalone) di luar orkestrator untuk mencatat data dasar (baseline), yang meliputi konsumsi puncak VRAM saat proses inisialisasi dan inferensi, waktu pemuatan bobot (load time), serta waktu komputasi inferensi (inference time). Data baseline ini digunakan untuk menyusun batas anggaran alokasi memori pada registry layanan.
+
+\subsubsection{Perancangan Arsitektur Microservices dan Antarmuka Kios}
+Tahap ini merancang arsitektur sistem modular yang memisahkan tanggung jawab antarmuka pengguna, gateway, orkestrator, dan layanan model AI. Antarmuka kios dirancang sebagai aplikasi web berbasis tata letak potret berasio 9:16 yang dieksekusi melalui peramban Chromium dalam mode kios layar penuh (fullscreen kiosk mode). Komunikasi antara antarmuka dan backend dirancang menggunakan protokol HTTP REST API untuk perintah kontrol diskrit dan WebSocket untuk penyampaian status serta kejadian secara asinkronus. Pada lapisan backend, dirancang arsitektur orkestrator berbasis Python dan FastAPI yang dilengkapi dengan registry layanan (services.yaml), pendeteksi kesiapan model (readiness check), mekanisme transisi mode, serta modul pemantauan memori GPU berbasis NVIDIA Management Library (NVML).
+
+\subsubsection{Implementasi dan Kontainerisasi Layanan AI}
+Setiap model AI dibungkus menjadi modul layanan independen yang mengekspos kontrak antarmuka seragam, meliputi endpoint pemeriksaan kesehatan dan kesiapan (GET /health), instruksi pemuatan model (POST /load), instruksi pelepasan model (POST /unload), serta endpoint pemrosesan data (POST /infer). Lingkungan eksekusi dependensi model dikemas ke dalam proses terisolasi atau kontainer Docker dengan konfigurasi akses GPU menggunakan NVIDIA Container Toolkit. Pengujian mandiri dilakukan pada masing-masing layanan untuk memastikan proses penerimaan input, eksekusi inferensi, dan pelepasan memori video GPU dapat dikendalikan dengan benar melalui panggilan API lokal.
+
+\subsubsection{Pengembangan Orkestrator dan Modul Manajemen Sumber Daya}
+Pengembangan orkestrator difokuskan pada implementasi mesin status siklus hidup model (lifecycle state machine) yang mencakup status STOPPED, STARTING, READY, STOPPING, dan ERROR. Orkestrator dilengkapi logika penanganan mode eksklusif (exclusive GPU mode) untuk layanan berbasis visual berat yang membutuhkan alokasi VRAM dominan. Modul manajemen sumber daya (resource management) dibangun menggunakan pustaka pynvml untuk mencuplik alokasi VRAM secara terprogram dengan interval berkala 50–100 ms. Pada modul ini diimplementasikan tiga strategi pengelolaan model yang dievaluasi secara setara (\textit{apple-to-apple}) menggunakan himpunan model dan ukuran bobot yang identik:
+\begin{enumerate}[label=\alph*]
+    \item Strategi Naive Load/Unload (\textit{baseline}): memuat model dari media penyimpanan sekunder hanya saat dibutuhkan dan segera melepaskannya setelah inferensi selesai.
+    \item Strategi Pinned-Memory Swap: mempertahankan bobot model pada Host RAM (pinned memory) dan mentransfernya ke VRAM GPU melalui bus PCIe saat diperlukan.
+    \item Strategi Prefetch: memuat model tahap berikutnya secara asinkronus pada utas latar belakang (background thread) saat model aktif sedang memproses inferensi (latency hiding).
+\end{enumerate}
+
+\subsubsection{Integrasi Sistem dan Pengujian Fungsionalitas End-to-End}
+Seluruh komponen yang meliputi aplikasi web Chromium kios, API gateway, orkestrator, modul manajemen sumber daya, dan layanan-layanan AI diintegrasikan ke dalam satu kesatuan sistem kios cerdas. Pengujian fungsionalitas menyeluruh dilakukan melalui skenario alur pengguna (user flow) dari layar siaga (standby), pemilihan menu layanan, pengiriman input pengguna, pemantauan tampilan status pemuatan, hingga perolehan hasil keluaran. Pengujian integrasi ini secara khusus memverifikasi keandalan transisi antar-layanan tanpa memicu insiden memori GPU meluap (CUDA Out of Memory) serta memastikan sistem mampu pulih secara otomatis ke status siaga tanpa memerlukan booting ulang aplikasi jika terjadi kegagalan layanan.
+
+\subsubsection{Pengujian Kinerja dan Benchmark Komparatif}
+Pengujian kinerja dilakukan secara terkontrol menggunakan rangkaian data uji (workload) yang seragam dan diulang minimal 10 kali untuk setiap kondisi pengujian guna menjamin reprodusibilitas data. Pengujian membandingkan performa tiga strategi pengelolaan model pada perangkat fisik dan himpunan model yang identik. Data kinerja dicatat secara otomatis ke dalam berkas log terstruktur (CSV dan JSONL) berdasarkan 5 metrik evaluasi kinerja inti.
+
+\subsubsection{Analisis Data, Evaluasi Trade-off, dan Penyusunan Kesimpulan}
+Data kuantitatif yang terekam dari berkas log pengujian dikelompokkan berdasarkan strategi pengelolaan model dan dianalisis menggunakan metode statistik deskriptif, meliputi perhitungan nilai rata-rata (mean), median, simpangan baku (standard deviation), nilai minimum, dan nilai maksimum. Hasil pengukuran dianalisis untuk mengevaluasi trade-off rekayasa antara konsumsi memori VRAM GPU dan latensi respons sistem dari masing-masing strategi. Pembahasan difokuskan pada pembuktian sejauh mana strategi alokasi dinamis lanjut (\textit{Pinned-Memory Swap} dan \textit{Prefetch}) mampu menekan latensi perpindahan dibandingkan \textit{baseline} \textit{Naive Load/Unload} sambil tetap menjaga stabilitas memori di dalam batas 8~GB VRAM pada himpunan model yang sama. Hasil analisis ini dijadikan dasar ilmiah dalam menarik kesimpulan penelitian dan merumuskan rekomendasi arsitektur orkestrasi pada perangkat kios cerdas masa depan.
+
+\subsection{Perancangan Sistem}
+\label{subsec:perancangan_sistem}
+
+Perancangan sistem pada penelitian ini bertujuan untuk mengintegrasikan antarmuka kios interaktif, gateway komunikasi, pengelola siklus hidup (\textit{orchestrator}), serta modul alokasi sumber daya (\textit{resource management}) ke dalam arsitektur berbasis \textit{microservices} yang beroperasi secara lokal pada satu unit perangkat \textit{edge} \cite{chen2022minideep, hossain2023role}. Kios cerdas ini dirancang untuk mengeksekusi beragam layanan kecerdasan buatan heterogen---meliputi pemrosesan percakapan interaktif, analisis citra rekomendasi busana, simulasi video busana langsung (\textit{virtual try-on}), dan pembuatan foto (\textit{AI photobooth})---dengan batasan komputasi fisik satu kartu grafis NVIDIA RTX 5060 berkapasitas 8~GB VRAM \cite{woo2025exploring}. Untuk memberikan pemahaman struktural yang komprehensif, perancangan sistem didekomposisi menjadi empat sub-arsitektur: arsitektur umum sistem secara menyeluruh, arsitektur antarmuka pengguna berbasis peramban Chromium, arsitektur orkestrator layanan, serta arsitektur pengelolaan sumber daya komputasi GPU.
+
+% ------------------------------------------------------------------------------
+% 3.X.1 Arsitektur Umum
+% ------------------------------------------------------------------------------
+\subsubsection{Arsitektur Umum}
+\label{subsubsec:arsitektur_umum}
+
+Arsitektur umum sistem smart kiosk dirancang mengikuti pola arsitektur modular terdistribusi lokal (\textit{edge microservices}), di mana setiap komponen memiliki batas tanggung jawab fungsional yang terisolasi dan berkomunikasi melalui kontrak antarmuka pemrograman aplikasi standar \cite{velepucha2023survey}. Sistem ini menghubungkan aliran interaksi manusia-mesin dari lapisan fisik terluar hingga ke lapisan eksekusi kernel kartu grafis lokal, sebagaimana diilustrasikan pada Gambar~\ref{fig:arsitektur_umum}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{sampul/gambar/bab3_01_arsitektur_umum.png}
+    \caption{Diagram Arsitektur Umum Sistem Orkestrasi Smart Kiosk.}
+    \label{fig:arsitektur_umum}
+\end{figure}
+
+Aliran pemrosesan sistem terbagi ke dalam enam tahapan utama yang terhubung secara sekuensial dan asinkronus. Tahap pertama dimulai dari penangkapan masukan fisik pengguna melalui sensor sentuhan layar, sinyal audio mikrofon, atau umpan video kamera USB \cite{chen2022minideep}. Masukan tersebut diterima oleh aplikasi antarmuka Chromium kios (Tugas Besar 1) yang menyajikan tampilan berorientasi potret 9:16 dan meneruskan permintaan aksi pengguna ke lapisan gerbang perantara (\textit{API Gateway}). Pada lapisan inti, orkestrator (Tugas Besar 2) bertindak sebagai pengendali sentral yang melakukan validasi permintaan, perutean dinamis (\textit{routing}), dan pengaturan mesin status siklus hidup model (\textit{lifecycle state machine}) \cite{chiang2023management}.
+
+Untuk mencegah kegagalan akibat keterbatasan memori fisik, orkestrator bekerja sama secara erat dengan modul \textit{resource management} (Tugas Besar 3). Modul ini bertanggung jawab mengeksekusi strategi pemindahan bobot memori (Strategi A, B, atau C) serta secara simultan memantau kapasitas memori VRAM dan RAM menggunakan pustaka \textit{NVIDIA Management Library} (NVML) \cite{nvidia2026containertoolkit}. Setelah model target diverifikasi berada dalam kondisi siap (\texttt{READY}), eksekusi inferensi matematis dijalankan pada GPU lokal RTX 5060. Keluaran pemrosesan selanjutnya dikembalikan ke antarmuka pengguna untuk ditampilkan secara interaktif, sementara data operasional direkam secara otomatis ke dalam berkas log evaluasi kinerja berdasarkan lima metrik inti \cite{zhang2025adaptive}.
+
+% ------------------------------------------------------------------------------
+% 3.X.2 Arsitektur UI/UX Aplikasi Chromium
+% ------------------------------------------------------------------------------
+\subsubsection{Arsitektur UI/UX Aplikasi Chromium}
+\label{subsubsec:arsitektur_ui_ux}
+
+Antarmuka pengguna smart kiosk dirancang khusus untuk layar sentuh vertikal 32 inci beresolusi Full HD ($1080 \times 1920$ piksel) dengan mengadopsi teknologi aplikasi web modern yang dijalankan melalui peramban Chromium dalam mode kios layar penuh (\textit{fullscreen kiosk mode}) \cite{chromium2026kiosk}. Pendekatan peramban terisolasi ini dipilih guna menjamin kestabilan penyajian antarmuka grafis, mempermudah adaptasi tata letak responsif, serta mendukung penerimaan aliran data multimedia (seperti WebRTC dan WebSocket) tanpa menimbulkan konflik pada subsistem grafis Linux host \cite{fette2011websocket}. Alur pengalaman pengguna (\textit{user experience flow}) dari saat mendekati kios hingga memperoleh keluaran layanan AI disajikan pada Gambar~\ref{fig:alur_pengguna_ui}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{sampul/gambar/bab3_02_alur_pengguna_ui.png}
+    \caption{Diagram Alur Pengalaman Pengguna (\textit{User Flow}) pada UI/UX Kios Chromium.}
+    \label{fig:alur_pengguna_ui}
+\end{figure}
+
+Perjalanan pengguna diawali dari layar siaga (\textit{standby screen}) yang menampilkan visual animasi interaktif untuk menarik atensi calon pengguna yang berada di zona deteksi kios. Saat pengguna berinteraksi dengan layar sentuh, antarmuka menyajikan menu utama yang memuat empat opsi domain layanan: Percakapan Suara Interaktif, Rekomendasi Busana, \textit{Virtual Try-On}, atau \textit{AI Photobooth} \cite{chen2022minideep}. Setiap menu mengarahkan pengguna ke halaman interaksi spesifik yang dirancang secara ergonomis, memungkinkan pengguna memberikan masukan ucapan suara, berpose di depan kamera pandang potret, atau memilih parameter busana secara intuitif.
+
+Ketika pengguna mengirimkan aksi masukan, antarmuka secara otomatis beralih ke status pemuatan (\textit{loading state}) yang menampilkan indikator progres visual dan status tahapan transisi model secara transparan \cite{chiang2023management}. Melalui koneksi WebSocket asinkronus, antarmuka menerima pembaruan berkala dari gerbang backend mengenai kesiapan layanan target \cite{fette2011websocket}. Jika model AI telah berhasil dimuat dan diverifikasi siap, antarmuka merender hasil keluaran secara langsung---berupa sintesis audio percakapan, galeri citra rekomendasi busana, atau cermin video interaktif \textit{try-on}. Apabila terjadi anomali pemrosesan atau batas waktu terlampaui (\textit{timeout}), antarmuka menampilkan pesan mitigasi kendala yang memandu pengguna untuk mencoba kembali tanpa memicu malafungsi pada aplikasi secara keseluruhan, sebelum akhirnya kembali ke mode siaga saat sesi selesai.
+
+% ------------------------------------------------------------------------------
+% 3.X.3 Arsitektur Orchestrator
+% ------------------------------------------------------------------------------
+\subsubsection{Arsitektur Orchestrator}
+\label{subsubsec:arsitektur_orchestrator}
+
+Orkestrator bertindak sebagai pengendali logika dan koordinator operasional utama yang menjembatani lapisan antarmuka pengguna dengan proses-proses model AI lokal \cite{chiang2023management}. Dikembangkan menggunakan bahasa pemrograman Python dan kerangka kerja FastAPI \cite{fastapi2026}, orkestrator mengimplementasikan mesin status siklus hidup (\textit{lifecycle state machine}) terpadu yang mengatur transisi lima status diskrit model: \texttt{STOPPED}, \texttt{STARTING}, \texttt{READY}, \texttt{STOPPING}, dan \texttt{ERROR}. Mekanisme ini memastikan bahwa pemanggilan fungsi inferensi hanya dapat dilakukan apabila alokasi bobot model telah terpasang sempurna di dalam memori komputasi \cite{min2023sensix}. Alur kerja operasional orkestrator diilustrasikan pada Gambar~\ref{fig:alur_kerja_orchestrator}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{sampul/gambar/bab3_03_alur_kerja_orchestrator.png}
+    \caption{Diagram Alur Kerja Operasional \textit{AI Service Orchestrator}.}
+    \label{fig:alur_kerja_orchestrator}
+\end{figure}
+
+Alur pemrosesan orkestrator dimulai ketika permintaan aksi pengguna diterima oleh \textit{API Gateway} via endpoint RESTful atau kanal WebSocket \cite{fastapi2026}. Orkestrator memvalidasi integritas muatan data masukan (\textit{payload}) dan mencocokkan konfigurasi layanan yang diminta dengan basis data registri layanan (\texttt{services.yaml}). Registri ini memuat metadata penting mencakup pengenal model, estimasi konsumsi VRAM dasar, metode eksekusi, serta hak eksklusivitas penggunaan kartu grafis \cite{velepucha2023survey}. Selanjutnya, orkestrator memeriksa status model target di dalam VRAM; jika model yang diminta sudah aktif, orkestrator langsung mengalirkan muatan data ke endpoint inferensi tanpa menimbulkan jeda waktu pemuatan tambahan \cite{zhang2025adaptive}.
+
+Sebaliknya, apabila layanan target memerlukan pergantian model atau peralihan ke mode visual eksklusif, orkestrator mengaktifkan protokol pertukaran terkontrol (\textit{controlled swap protocol}) \cite{woo2025exploring}. Orkestrator terlebih dahulu mengirimkan instruksi pelepasan (\textit{unload}) pada model lama, menunggu konfirmasi pembebasan memori, lalu menerbitkan perintah pemuatan (\textit{load}) bagi model target. Untuk memastikan keandalan sistem, orkestrator menjalankan pemeriksaan kesiapan (\textit{readiness check}) berkala pada endpoint \texttt{GET /health} hingga layanan mengembalikan respons kode \texttt{HTTP 200 (Ready)}. Jika inisialisasi berhasil, status layanan diperbarui menjadi \texttt{READY} dan masukan data diteruskan ke mesin inferensi; jika terjadi kegagalan alokasi atau batas waktu terlampaui, orkestrator secara otomatis mencatat insiden kegagalan ke dalam log sistem dan mengeksekusi prosedur pemulihan aman (\textit{graceful fallback}) guna mencegah kegagalan sistemik pada kios cerdas \cite{hossain2023role}.
+
+% ------------------------------------------------------------------------------
+% 3.X.4 Arsitektur Resource Management
+% ------------------------------------------------------------------------------
+\subsubsection{Arsitektur Resource Management}
+\label{subsubsec:arsitektur_resource_management}
+
+Arsitektur manajemen sumber daya (\textit{resource management}) dirancang untuk mengendalikan, mengoptimasi, dan memantau pemanfaatan perangkat keras fisik komputasi lokal---terutama memori video GPU (VRAM), memori utama sistem (Host RAM), dan jalur transfer PCIe---secara adaptif dalam batasan kapasitas kartu grafis 8~GB VRAM \cite{woo2025exploring, zhang2025adaptive}. Modul ini bekerja di bawah kendali orkestrator untuk mengeksekusi strategi alokasi memori yang ditentukan sekaligus menjalankan instrumentasi pengukuran kinerja sistem secara terprogram tanpa membebani siklus komputasi inferensi utama \cite{hu2023cec}. Alur kerja operasional modul manajemen sumber daya disajikan pada Gambar~\ref{fig:alur_kerja_resource_management}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{sampul/gambar/bab3_04_alur_kerja_resource_management.png}
+    \caption{Diagram Alur Kerja Operasional Modul \textit{Resource Management} dan Evaluasi.}
+    \label{fig:alur_kerja_resource_management}
+\end{figure}
+
+Alur kerja dimulai saat modul menerima sinyal kebutuhan alokasi memori dari orkestrator ketika terjadi perpindahan giliran pemrosesan atau pergantian mode interaksi kios. Modul mengidentifikasi strategi memori yang sedang dievaluasi (Strategi A \textit{Naive Load/Unload}, Strategi B \textit{Pinned-Memory Swap}, atau Strategi C \textit{Prefetch}) dan mengeksekusi prosedur pemindahan data bobot model yang bersesuaian melalui media penyimpanan SSD, Host Pinned RAM, maupun transfer langsung via bus PCIe 3.0 x8 DMA \cite{hu2023cec, woo2025exploring}. Bersamaan dengan proses tersebut, utas latar belakang (\textit{background monitoring thread}) yang memanfaatkan pustaka \textit{NVIDIA Management Library} (NVML) diaktifkan untuk mencuplik pemakaian memori fisik GPU secara kontinu setiap interval 50--100~ms \cite{nvidia2026containertoolkit}.
+
+Siklus pemantauan ini secara aktif melakukan verifikasi ambang batas keselamatan untuk memastikan alokasi VRAM puncak tidak melampaui batas kritis yang ditetapkan ($V_{\text{peak}} \le 7{,}5\text{ GB}$). Mekanisme ini menjamin tersedianya ruang pengaman (\textit{headroom}) minimal sebesar 500~MB guna mencegah terjadinya kegagalan memori meluap (\textit{CUDA Out of Memory}) yang dapat menghentikan sistem secara fatal \cite{min2023sensix}. Selama siklus interaksi berjalan, modul mencatat waktu transisi pertukaran model ($T_{\text{swap}}$) dan waktu inferensi murni ($T_{\text{infer}}$), mengagregasikan total latensi interaksi ujung-ke-ujung ($T_{\text{e2e}}$), serta memeriksa status keberhasilan sesi guna menghitung tingkat kestabilan operasional (\textit{Stability Rate} / $SR$) \cite{zhang2025adaptive}. Seluruh hasil pengukuran lima metrik kinerja ini disimpan secara terstruktur ke dalam berkas log benchmark (format CSV dan JSONL) sebagai basis data empiris yang siap dianalisis dan dibahas pada Bab IV \cite{chen2022minideep}.
+
+
+
+% ==============================================================================
+% METRIK EVALUASI KINERJA SISTEM ORKESTRASI SMART KIOSK
+% Format LaTeX untuk Bab 3 Metodologi Penelitian
+% Penulis: Rendy Lexxy Kurniawan (NRP 5024231007)
+% Sitasi terhubung langsung dengan docs/tempSOURCES.md
+% ==============================================================================
+
+\subsection{Metrik Pengujian dan Evaluasi Kinerja}
+\label{subsec:metrik_evaluasi}
+
+Untuk mengevaluasi kinerja sistem orkestrasi layanan AI pada smart kiosk secara kuantitatif, ditetapkan lima metrik evaluasi kinerja inti. Metrik-metrik ini dirancang untuk mengukur efektivitas manajemen siklus hidup (\textit{lifecycle management}) dan alokasi memori GPU NVIDIA RTX 5060 berkapasitas 8~GB VRAM pada tiga strategi pengelolaan model yang dibandingkan secara \textit{apple-to-apple}. Kelima metrik ini mencakup dimensi latensi sistem, \textit{overhead} orkestrasi, efisiensi komputasi model, pemanfaatan memori fisik, serta keandalan sistem dalam mempertahankan stabilitas operasional \cite{zhang2025adaptive, woo2025exploring, min2023sensix}.
+
+% ------------------------------------------------------------------------------
+% METRIK 1: Total / Average Latency
+% ------------------------------------------------------------------------------
+\subsubsection{Total / Average Latency ($T_{\text{e2e}}$)}
+\textit{Total / Average Latency} ($T_{\text{e2e}}$) mengukur total waktu tanggap sistem dari perspektif pengguna kios, yang dihitung mulai dari saat pengguna selesai memberikan masukan (misalnya selesai berbicara atau menekan tombol antarmuka) hingga sistem mulai menyajikan keluaran pertama secara nyata (misalnya paket audio pertama dikeluarkan melalui pengeras suara atau bingkai visual pertama tampil di layar) \cite{chen2022minideep, chiang2023management}. Metrik ini menjadi tolok ukur utama dalam menilai kelancaran dan kealamian interaksi pada kios cerdas mandiri.
+
+Secara langsung, $T_{\text{e2e}}$ dihitung menggunakan selisih waktu mutlak antara waktu keluaran pertama ($t_{\text{first\_response}}$) dan waktu akhir masukan pengguna ($t_{\text{input\_end}}$) sebagaimana dirumuskan pada Persamaan~(\ref{eq:e2e_latency}):
+\begin{equation}
+    T_{\text{e2e}} = t_{\text{first\_response}} - t_{\text{input\_end}}
+    \label{eq:e2e_latency}
+\end{equation}
+
+Dalam konteks orkestrasi layanan sekuensial multi-tahap (seperti pipeline percakapan yang terdiri atas $N$ tahapan model), $T_{\text{e2e}}$ merupakan dekomposisi dari total waktu inferensi murni seluruh model ditambah \textit{overhead} waktu pergantian model (\textit{swap time}) dan latensi transmisi jaringan lokal \cite{zhang2025adaptive}, yang diformulasikan pada Persamaan~(\ref{eq:e2e_decomp}):
+\begin{equation}
+    T_{\text{e2e}} = \sum_{i=1}^{N} T_{\text{infer}, i} + \sum_{j=1}^{N-1} T_{\text{swap}, j} + T_{\text{net}}
+    \label{eq:e2e_decomp}
+\end{equation}
+di mana $T_{\text{infer}, i}$ menyatakan waktu inferensi model ke-$i$, $T_{\text{swap}, j}$ menyatakan durasi transisi memori antara model ke-$j$ dan model ke-$(j+1)$, serta $T_{\text{net}}$ menyatakan latensi penyampaian pesan melalui protokol FastAPI/WebSocket \cite{fastapi2026}. 
+
+Rumus ini digunakan dengan mencatat cap waktu beresolusi tinggi (\textit{high-resolution timestamp}) pada API Gateway. Pada Strategi (a) \textit{Naive Load/Unload}, nilai $T_{\text{swap}}$ terakumulasi penuh pada setiap perpindahan tahap akibat pembacaan dari SSD, pada Strategi (b) \textit{Pinned-Memory Swap} durasi $T_{\text{swap}}$ ditekan melalui transfer PCIe DMA dari Host RAM, sedangkan pada Strategi (c) \textit{Prefetch}, nilai $T_{\text{swap}}$ yang dirasakan pengguna tersembunyi (\textit{latency hiding}) berkat pemuatan awal secara asinkronus \cite{zhang2025adaptive}.
+
+% METRIK 2: Waktu Swap dan Transisi Model
+\subsubsection{Waktu Swap dan Transisi Model ($T_{\text{swap}}$)}
+Waktu Swap dan Transisi Model ($T_{\text{swap}}$) mengukur durasi waktu yang dihabiskan oleh orkestrator untuk melepaskan alokasi memori model aktif sebelumnya dari VRAM GPU hingga model target berikutnya selesai dimuat dan lulus uji kesiapan (\textit{readiness check}) \cite{woo2025exploring, min2023sensix}. Metrik ini merupakan indikator langsung efisiensi algoritma orkestrator dalam memitigasi perebutan sumber daya (\textit{resource contention}) pada GPU dengan kapasitas terbatas 8~GB.
+
+Perhitungan $T_{\text{swap}}$ mencakup tiga fase transisi berurutan yang dirumuskan pada Persamaan~(\ref{eq:swap_time}):
+\begin{equation}
+    T_{\text{swap}} = T_{\text{unload}} + T_{\text{verify}} + T_{\text{load}}
+    \label{eq:swap_time}
+\end{equation}
+di mana:
+\begin{itemize}
+    \item $T_{\text{unload}}$: durasi penghentian proses model aktif dan pengiriman sinyal terminasi konteks CUDA.
+    \item $T_{\text{verify}}$: durasi verifikasi aktif via polling \textit{NVIDIA Management Library} (NVML) untuk memastikan memori VRAM benar-benar telah dilepaskan ke batas dasar (\textit{baseline}) sebelum proses baru dialokasikan \cite{nvidia2026containertoolkit}.
+    \item $T_{\text{load}}$: durasi pemindahan bobot parameter model baru dari media penyimpan (SSD atau Host Pinned RAM) ke VRAM GPU hingga endpoint \texttt{GET /health} mengembalikan status \texttt{HTTP 200 (Ready)}.
+\end{itemize}
+
+Rumus ini diterapkan secara seragam pada seluruh strategi:
+\begin{itemize}
+    \item Pada Strategi (a) \textit{Naive Load/Unload} (\textit{baseline}), $T_{\text{load}}$ dibatasi oleh kecepatan I/O penyimpanan SSD ($T_{\text{swap}} \approx 2{,}0 - 5{,}0\text{ s}$).
+    \item Pada Strategi (b) \textit{Pinned-Memory Swap}, transfer dilakukan langsung dari Host RAM terpancang via jalur bus PCIe 3.0 x8 DMA terukur $\approx 7{,}17\text{ GB/s}$ ($T_{\text{swap}} \approx 0{,}3 - 0{,}8\text{ s}$) \cite{hu2023cec, woo2025exploring}.
+    \item Pada Strategi (c) \textit{Prefetch}, $T_{\text{load}}$ dieksekusi tumpang tindih di latar belakang sehingga $T_{\text{swap}}$ yang dirasakan pengguna mendekati nol ($T_{\text{swap,efektif}} \approx 0\text{ s}$).
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+% METRIK 3: Waktu Inferensi Model
+% ------------------------------------------------------------------------------
+\subsubsection{Waktu Inferensi Model ($T_{\text{infer}}$)}
+Waktu Inferensi Model ($T_{\text{infer}}$) mengukur durasi komputasi intrinsik yang dibutuhkan oleh suatu model AI untuk memproses muatan data masukan (\textit{input payload}) hingga menghasilkan keluaran komputasi secara lengkap, dalam kondisi model telah berstatus siaga (\texttt{READY}) di dalam VRAM GPU \cite{chen2022minideep, zhang2025adaptive}. Metrik ini bertujuan memvalidasi bahwa orkestrator tidak menimbulkan interferensi degradasi terhadap performa pemrosesan matematis model pada kartu grafis.
+
+Perhitungan $T_{\text{infer}}$ dihitung dari selisih waktu saat respons inferensi selesai dikembalikan ($t_{\text{resp\_end}}$) terhadap waktu saat permintaan inferensi diterima oleh layanan ($t_{\text{req\_start}}$), sebagaimana ditunjukkan pada Persamaan~(\ref{eq:infer_time}):
+\begin{equation}
+    T_{\text{infer}} = t_{\text{resp\_end}} - t_{\text{req\_start}}
+    \label{eq:infer_time}
+\end{equation}
+
+Khusus untuk model berbasis keluaran teraliri (\textit{streaming}), seperti model bahasa besar (\textit{Large Language Model}), dievaluasi pula latensi token pertama atau \textit{Time-to-First-Token} ($T_{\text{TTFT}}$) yang merepresentasikan waktu tunggu hingga token kata pertama berhasil dibentuk \cite{zhang2025adaptive}:
+\begin{equation}
+    T_{\text{TTFT}} = t_{\text{token\_1}} - t_{\text{req\_start}}
+    \label{eq:ttft}
+\end{equation}
+
+Rumus ini diukur langsung pada adapter layanan backend menggunakan modul pencatat waktu presisi tinggi.
+
+% ------------------------------------------------------------------------------
+% METRIK 4: Penggunaan VRAM Puncak
+% ------------------------------------------------------------------------------
+\subsubsection{Penggunaan VRAM Puncak ($V_{\text{peak}}$)}
+Penggunaan VRAM Puncak ($V_{\text{peak}}$) mengukur alokasi memori fisik kartu grafis NVIDIA RTX 5060 maksimum yang terpakai selama siklus eksekusi inferensi model maupun selama transisi tumpang tindih (\textit{prefetching overlap}) berlangsung \cite{woo2025exploring, min2023sensix}. Metrik ini merupakan parameter keselamatan krusial untuk membuktikan bahwa strategi orkestrasi mampu mencegah insiden kegagalan fatal akibat memori video meluap (\textit{CUDA Out of Memory}).
+
+Nilai $V_{\text{peak}}$ diperoleh dari nilai supremum (maksimum) dari deret sampel alokasi memori yang dicuplik secara berkala oleh utas latar belakang (\textit{background thread}) menggunakan NVML \cite{nvidia2026containertoolkit}, dirumuskan pada Persamaan~(\ref{eq:vpeak}):
+\begin{equation}
+    V_{\text{peak}} = \max_{t \in [t_{\text{awal}}, t_{\text{akhir}}]} V(t)
+    \label{eq:vpeak}
+\end{equation}
+di mana $V(t)$ merepresentasikan besaran memori fisik GPU yang dialokasikan pada interval waktu $t$ dalam satuan megabita (MB) atau gigabita (GB).
+
+Pengukuran dilakukan dengan menginisialisasi pustaka \texttt{pynvml} dan melakukan cuplikan berkala (\textit{polling}) setiap interval $50 - 100\text{ ms}$ selama sesi pengujian berjalan.
+
+% ------------------------------------------------------------------------------
+% METRIK 5: Tingkat Kestabilan Sesi
+% ------------------------------------------------------------------------------
+\subsubsection{Tingkat Kestabilan Sesi (\textit{Stability Rate})}
+Tingkat Kestabilan Sesi (\textit{Stability Rate} / $SR$) mengukur ketahanan dan keandalan sistem orkestrasi dalam mempertahankan ketersediaan operasional kios tanpa mengalami kebocoran memori (\textit{memory leak}), pembekuan sistem (\textit{freeze}), kegagalan batas waktu (\textit{timeout}), atau penghentian proses secara paksa selama pengujian jangka panjang \cite{velepucha2023survey, chiang2023management}.
+
+Metrik $SR$ dihitung sebagai rasio persentase antara jumlah sesi pengujian yang berhasil dieksekusi secara sempurna ($N_{\text{sukses}}$) terhadap total seluruh sesi pengujian yang dijalankan ($N_{\text{total}}$), sebagaimana dirumuskan pada Persamaan~(\ref{eq:stability_rate}):
+\begin{equation}
+    SR = \left( \frac{N_{\text{sukses}}}{N_{\text{total}}} \right) \times 100\%
+    \label{eq:stability_rate}
+\end{equation}
+di mana kriteria kegagalan didefinisikan jika terjadi salah satu kondisi anomali berikut:
+\begin{enumerate}
+    \item Terjadinya galat \textit{CUDA Out of Memory} (OOM) pada driver grafis.
+    \item Terjadinya \texttt{HTTP 504 Gateway Timeout} akibat proses pemuatan atau inferensi melampaui batas waktu toleransi orkestrator.
+    \item Proses layanan mengalami terminasi mendadak (\textit{abnormal termination} / kode keluar non-nol) yang membutuhkan pemulihan manual.
+\end{enumerate}
+
+\section{Bahan dan Peralatan yang Digunakan}
+\label{sec:bahan_dan_peralatan}
+
+Untuk merealisasikan dan mengevaluasi sistem orkestrasi layanan AI pada kios cerdas mandiri, penelitian ini memanfaatkan seperangkat bahan dan peralatan yang terdiri atas perangkat keras (\textit{hardware}) dan perangkat lunak (\textit{software}) \cite{chen2022minideep}. Seluruh komponen dipilih secara cermat guna mendukung implementasi tiga tugas besar: pembangunan antarmuka pengguna berbasis peramban Chromium potret (Tugas Besar 1), pengembangan orkestrator layanan berbasis microservices (Tugas Besar 2), serta perekayasaan modul manajemen alokasi sumber daya GPU lokal (Tugas Besar 3). Rincian spesifikasi teknis beserta peruntukan fungsional masing-masing komponen diuraikan pada subbab berikut.
+
+% 3.2.1 Perangkat Keras (Hardware)
+
+\subsection{Perangkat Keras (\textit{Hardware})}
+\label{subsec:hardware}
+
+Perangkat keras yang digunakan dalam penelitian ini berperan sebagai infrastruktur komputasi \textit{edge} lokal dan media interaksi fisik antara pengguna dengan sistem kios cerdas \cite{chen2022minideep, chiang2023management}. Komponen perangkat keras yang digunakan meliputi:
+
+\begin{enumerate}[label=\alph*.]
+    \item \textbf{Unit Komputer Kios (\textit{Mini PC}):} Satu unit komputer ASRock DeskMeet X300-ITX berspesifikasi prosesor AMD Ryzen 5 5600 (6-Core / 12-Thread), memori utama 32~GB RAM (terukur $31{,}26\text{ GiB}$), serta penyimpanan media padat (\textit{Solid State Drive} / SSD) NVMe PCIe PNY CS2241 berkapasitas 1~TB. Perangkat ini menjadi platform komputasi terpadu yang mengeksekusi seluruh subsistem (Tugas Besar 1, 2, dan 3) secara mandiri di lokasi tanpa mengandalkan server komputasi awan.
+    
+    \item \textbf{Unit Pemrosesan Grafis (\textit{Graphics Processing Unit} / GPU):} Satu unit kartu grafis NVIDIA GeForce RTX 5060 \textit{Low Profile} dengan kapasitas memori video (\textit{Video RAM} / VRAM) sebesar 8~GB ($8151\text{ MiB}$) berbasis arsitektur Blackwell dan antarmuka bus PCIe 3.0 x8 (terukur $\approx 7{,}17\text{ GB/s}$ \textit{Pinned H2D}). Komponen ini merupakan sumber daya fisik bersama yang dikelola dan dioptimasi oleh modul \textit{Resource Management} (Tugas Besar 3) untuk menjalankan inferensi komputasi paralel seluruh model AI dengan ambang batas pemakaian $V_{\text{peak}} \le 7{,}5\text{ GB}$ \cite{woo2025exploring}.
+    
+    \item \textbf{Layar Sentuh Kios (\textit{Touchscreen Display}):} Satu unit layar sentuh berukuran 32 inci dengan resolusi Full HD ($1080 \times 1920$ piksel) yang dipasang dengan orientasi vertikal (potret). Perangkat ini terhubung melalui antarmuka video HDMI dan pengendali sentuh USB, berfungsi sebagai media antarmuka pengguna visual utama untuk menampilkan menu layanan dan menangkap interaksi sentuhan (Tugas Besar 1).
+    
+    \item \textbf{Kamera USB (\textit{Webcam}):} Satu unit kamera digital USB beresolusi 1080p dengan kecepatan tangkapan 30 bingkai per detik (FPS) yang dipasang berotasi 90 derajat (potret). Perangkat ini berfungsi sebagai sensor masukan visual bagi antarmuka pengguna (Tugas Besar 1) untuk mendeteksi keberadaan pengguna, analisis citra rekomendasi busana, serta umpan video langsung pada mode cermin \textit{virtual try-on}.
+    
+    \item \textbf{Mikrofon USB Larik (\textit{Microphone Array}):} Satu unit mikrofon USB tipe \textit{far-field array} yang dilengkapi perangkat keras peredam gema bawaan (\textit{hardware acoustic echo cancellation}). Berfungsi menangkap masukan suara pengguna secara jernih untuk layanan percakapan suara pada Tugas Besar 1 tanpa terinterferensi oleh suara sintesis yang dikeluarkan oleh sistem.
+    
+    \item \textbf{Pengeras Suara (\textit{Speaker}):} Satu unit pengeras suara stereo aktif bertipe \textit{soundbar} yang terpasang di bagian bawah layar kios. Komponen ini berfungsi menyuarakan respons sintesis suara AI kepada pengguna secara real-time (Tugas Besar 1).
+\end{enumerate}
+
+% 3.2.2 Perangkat Lunak (Software)
+
+\subsection{Perangkat Lunak (\textit{Software})}
+\label{subsec:software}
+
+Perangkat lunak mencakup sistem operasi, bahasa pemrograman, kerangka kerja (\textit{framework}), serta pustaka pendukung yang digunakan untuk merekayasa logika sistem dan instrumentasi evaluasi \cite{hossain2023role, velepucha2023survey}. Rincian perangkat lunak yang digunakan adalah sebagai berikut:
+
+\begin{enumerate}[label=\alph*.]
+    \item \textbf{Sistem Operasi:} Linux Ubuntu Desktop versi 24.04 LTS dengan kernel 6.x dan \textit{display server} X11/GNOME. Sistem operasi ini menyediakan lingkungan eksekusi tingkat rendah yang stabil, manajemen proses POSIX, pengelolaan memori halaman (\textit{paging}), isolasi grup kontrol (\textit{cgroups}) \cite{linux2026cgroup}, serta dukungan driver resmi kartu grafis NVIDIA seri 570+ untuk arsitektur Blackwell. Sistem operasi ini menopang eksekusi antarmuka Chromium (Tugas Besar 1), orkestrator (Tugas Besar 2), dan alokasi memori (Tugas Besar 3).
+
+    \item \textbf{Bahasa Pemrograman:}
+    \begin{itemize}
+        \item \textbf{Python (versi 3.12):} Digunakan secara eksklusif untuk membangun backend AI Service Orchestrator (Tugas Besar 2), modul instrumentasi Resource Management (Tugas Besar 3), serta skrip pengujian beban otomatis (\textit{benchmark harness}).
+        \item \textbf{Modern JavaScript (ES2023), HTML5, dan CSS3:} Digunakan untuk membangun antarmuka web responsif berorientasi potret 9:16 pada aplikasi peramban Chromium kios (Tugas Besar 1).
+    \end{itemize}
+
+    \item \textbf{Pustaka dan Kerangka Kerja (\textit{Libraries and Frameworks}):}
+    \begin{enumerate}[label=\roman*.]
+        \item \textbf{Chromium Browser (\textit{Kiosk Mode}):} Peramban web berbasis sumber terbuka yang dijalankan dalam mode kios layar penuh (\textit{fullscreen kiosk mode}) \cite{chromium2026kiosk}. Digunakan untuk menyajikan antarmuka visual potret (Tugas Besar 1) tanpa bilah navigasi atau jendela dialog peramban standar, sehingga mengamankan kiosk dari manipulasi luar.
+        
+        \item \textbf{FastAPI dan Server Uvicorn:} Kerangka kerja backend Python berbasis arsitektur \textit{Asynchronous Server Gateway Interface} (ASGI) \cite{fastapi2026}. Digunakan pada Tugas Besar 2 (Orchestrator) untuk menyediakan \textit{API Gateway} berkinerja tinggi, menangani endpoint kontrol RESTful (\texttt{/health}, \texttt{/load}, \texttt{/unload}, dan \texttt{/activate}), serta mengoordinasikan pengalihan data inferensi secara asinkronus.
+        
+        \item \textbf{Protokol WebSocket (RFC 6455):} Standar komunikasi jaringan dupleks penuh (\textit{full-duplex}) yang menghubungkan antarmuka web Chromium dengan orkestrator backend \cite{fette2011websocket}. Digunakan pada Tugas Besar 1 dan 2 untuk menyiarkan pembaruan status kesiapan model (\textit{readiness state}) dan aliran data inferensi secara instan tanpa membebani jaringan dengan \textit{polling} berulang.
+        
+        \item \textbf{PyNVML (\textit{Python NVIDIA Management Library}):} Pustaka pembungkus (\textit{binding}) resmi Python untuk mengakses antarmuka tingkat rendah pustaka manajemen driver NVIDIA NVML \cite{nvidia2026containertoolkit}. Digunakan pada Tugas Besar 3 (Resource Management) untuk mencuplik alokasi memori fisik VRAM ($V_{\text{peak}}$) dan utilisasi GPU secara kontinu setiap interval 50--100~ms.
+        
+        \item \textbf{NVIDIA Container Toolkit dan Docker Engine:} Perangkat lunak kontainerisasi berbasis kernel Linux yang menyediakan lingkungan eksekusi terisolasi bagi masing-masing model AI \cite{docker2026resource, nvidia2026containertoolkit}. Digunakan pada Tugas Besar 2 dan 3 untuk mengemas dependensi model dan mengonfigurasi alokasi perangkat GPU host ke dalam lingkungan layanan secara modular \cite{hu2023cec}.
+        
+        \item \textbf{PyYAML:} Pustaka pemroses format data YAML untuk membaca berkas konfigurasi registri layanan (\texttt{services.yaml}) yang mendefinisikan port, estimasi konsumsi memori VRAM, dan kebijakan eksklusivitas masing-masing model pada Tugas Besar 2 \cite{velepucha2023survey}.
+        
+        \item \textbf{Modul Pengukuran Waktu Presisi Tinggi time.$perf\_counter$:} Pustaka standar Python yang mengukur waktu dengan resolusi mikrodetik. Digunakan pada Tugas Besar 3 untuk merekam data empiris Waktu Swap ($T_{\text{swap}}$), Waktu Inferensi ($T_{\text{infer}}$), dan Latensi Ujung-ke-Ujung ($T_{\text{e2e}}$) \cite{zhang2025adaptive}.
+    \end{enumerate}
+\end{enumerate}
